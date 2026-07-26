@@ -1,0 +1,176 @@
+{
+  "id": "java",
+  "name": "Java",
+  "description": "A statically-typed, object-oriented language that runs on the JVM — the backbone of enterprise software.",
+  "modules": [
+    {
+      "order": 1,
+      "title": "Syntax Basics, Variables & Data Types",
+      "explanationMarkdown": "Every Java statement lives inside a class, and every executable program needs a `public static void main(String[] args)` entry point. Java is **statically typed**: every variable is declared with a fixed type, checked at compile time.\n\nPrimitive types are `int`, `long`, `double`, `float`, `boolean`, `char`, `byte`, `short` — they hold raw values. Everything else (`String`, arrays, custom classes) is a **reference type**, an object living on the heap.",
+      "codeExamples": [
+        { "title": "Declaring variables", "code": "public class Main {\n    public static void main(String[] args) {\n        int age = 36;\n        double height = 1.7;\n        boolean isProgrammer = true;\n        String name = \"Ada\";\n\n        System.out.println(name + \" is \" + age);\n    }\n}" }
+      ],
+      "keyTakeaways": [
+        "Every program starts at public static void main(String[] args).",
+        "Java is statically typed — each variable's type is fixed at declaration.",
+        "Primitives (int, double, boolean, char...) hold raw values; everything else is a reference type.",
+        "Statements end with a semicolon; blocks use curly braces {}."
+      ],
+      "tryItYourself": [
+        { "prompt": "Declare an int, a double and a String, then print them concatenated.", "starterCode": "public class Main {\n    public static void main(String[] args) {\n        // declare variables and print them\n    }\n}\n" }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Operators, Expressions & Type Conversion",
+      "explanationMarkdown": "Java supports the standard arithmetic (`+ - * / % ++ --`), relational (`== != < > <= >=`), and logical (`&& || !`) operators. Integer division truncates (`7 / 2 == 3`); use at least one `double` operand for a fractional result.\n\n**Implicit widening** happens automatically (`int` -> `long` -> `double`); narrowing conversions (`double` -> `int`) require an explicit cast and truncate the value.",
+      "codeExamples": [
+        { "title": "Casting and division", "code": "int a = 7, b = 2;\nSystem.out.println(a / b);          // 3 (integer division)\nSystem.out.println((double) a / b); // 3.5\n\ndouble pi = 3.99;\nint truncated = (int) pi;           // 3, explicit narrowing cast" }
+      ],
+      "keyTakeaways": [
+        "Integer / integer division truncates toward zero.",
+        "Widening conversions (int -> double) are automatic; narrowing needs an explicit cast.",
+        "&&, ||, ! are the logical operators; & and | also exist but don't short-circuit.",
+        "== on objects (like String) compares references, not content — use .equals()."
+      ],
+      "tryItYourself": [
+        { "prompt": "Compute and print the true (fractional) average of three ints using a cast.", "starterCode": "int a = 7, b = 8, c = 10;\n// print the average as a double\n" }
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Input & Output",
+      "explanationMarkdown": "`System.out.println` / `print` / `printf` write to standard output; `printf` supports C-style format specifiers (`%d`, `%.2f`, `%s`). Reading input typically uses `java.util.Scanner` wrapping `System.in`.",
+      "codeExamples": [
+        { "title": "Scanner and printf", "code": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        String name = sc.nextLine();\n        int age = Integer.parseInt(sc.nextLine());\n        System.out.printf(\"%s will turn %d next year%n\", name, age + 1);\n    }\n}" }
+      ],
+      "keyTakeaways": [
+        "Scanner(System.in) is the standard way to read console input.",
+        "nextLine() reads a full line; nextInt()/parseInt() are needed for numeric input.",
+        "printf uses format specifiers like %d, %s, %.2f, %n for newline."
+      ],
+      "tryItYourself": [
+        { "prompt": "Read an integer from stdin with Scanner and print its square.", "starterCode": "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        int n = sc.nextInt();\n        // print n*n\n    }\n}\n" }
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Control Flow",
+      "explanationMarkdown": "`if/else if/else` branch on boolean expressions (unlike C, non-zero ints are *not* truthy — the condition must be a real `boolean`). Loops: `for`, `while`, `do-while`, and the enhanced `for (Type item : collection)` for iterating collections/arrays.\n\nJava's `switch` supports classic fall-through `case` labels, and modern **switch expressions** (`->` syntax) that return a value directly without fall-through.",
+      "codeExamples": [
+        { "title": "Enhanced for and switch expression", "code": "int[] nums = {1, 2, 3, 4, 5};\nfor (int n : nums) {\n    if (n % 2 == 0) continue;\n    System.out.println(n);\n}\n\nint day = 3;\nString name = switch (day) {\n    case 1 -> \"Mon\";\n    case 2 -> \"Tue\";\n    case 3 -> \"Wed\";\n    default -> \"Unknown\";\n};\nSystem.out.println(name);" }
+      ],
+      "keyTakeaways": [
+        "Java's if condition must be a boolean expression — no implicit int-to-bool.",
+        "for (Type x : collection) is the enhanced for-loop for iterating arrays/collections.",
+        "switch expressions (case X -> value) avoid fall-through bugs of classic switch.",
+        "break/continue work the same as in most C-family languages."
+      ],
+      "tryItYourself": [
+        { "prompt": "Print numbers 1..20 divisible by 3 or 5 using a for loop.", "starterCode": "public class Main {\n    public static void main(String[] args) {\n        for (int i = 1; i <= 20; i++) {\n            // your condition\n        }\n    }\n}\n" }
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Methods, Parameters & Scope",
+      "explanationMarkdown": "Methods belong to a class and declare a return type (or `void`). Java is **pass-by-value** always — for objects, the value passed is a copy of the reference, so mutating the object's fields is visible to the caller, but reassigning the parameter itself is not.\n\nOverloading lets multiple methods share a name with different parameter lists, resolved at compile time.",
+      "codeExamples": [
+        { "title": "Overloading and pass-by-value", "code": "public class Main {\n    static int add(int a, int b) { return a + b; }\n    static double add(double a, double b) { return a + b; }\n\n    public static void main(String[] args) {\n        System.out.println(add(2, 3));\n        System.out.println(add(2.5, 3.5));\n    }\n}" }
+      ],
+      "keyTakeaways": [
+        "Every method has an explicit return type, or void.",
+        "Java is always pass-by-value; for objects, that value is a reference copy.",
+        "Overloading = same method name, different parameter types/counts.",
+        "Local variables' scope is limited to the block they're declared in."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write a static method factorial(int n) returning n!, and print factorial(5).", "starterCode": "public class Main {\n    static long factorial(int n) {\n        // implement\n        return 0;\n    }\n    public static void main(String[] args) {\n        System.out.println(factorial(5));\n    }\n}\n" }
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Arrays, Collections & Strings",
+      "explanationMarkdown": "Arrays (`int[] arr = new int[5]`) are fixed-size. The Collections Framework provides resizable structures: `ArrayList<T>` (ordered, resizable), `HashMap<K,V>` (key-value), `HashSet<T>` (unique elements) — all use **generics** for type safety.\n\n`String` is immutable; use `StringBuilder` for efficient repeated concatenation. Common String methods: `.length()`, `.substring()`, `.split()`, `.equals()`, `.trim()`.",
+      "codeExamples": [
+        { "title": "ArrayList and generics", "code": "import java.util.ArrayList;\nimport java.util.List;\n\nList<String> names = new ArrayList<>();\nnames.add(\"Ada\");\nnames.add(\"Grace\");\nfor (String n : names) {\n    System.out.println(n.toUpperCase());\n}\n\nStringBuilder sb = new StringBuilder();\nsb.append(\"Hello, \").append(\"world!\");\nSystem.out.println(sb.toString());" }
+      ],
+      "keyTakeaways": [
+        "Arrays are fixed-size; ArrayList<T> grows dynamically.",
+        "Generics (<T>) give compile-time type safety for collections.",
+        "String is immutable — repeated concatenation should use StringBuilder.",
+        "HashMap<K,V> and HashSet<T> back most key-value/uniqueness needs."
+      ],
+      "tryItYourself": [
+        { "prompt": "Build an ArrayList of words longer than 4 chars from a given array, and print it.", "starterCode": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        String[] words = {\"cat\", \"python\", \"go\", \"programming\"};\n        List<String> result = new ArrayList<>();\n        // fill result\n        System.out.println(result);\n    }\n}\n" }
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Object-Oriented Programming",
+      "explanationMarkdown": "Java is class-based: fields hold state, methods define behavior, and constructors initialize instances. `extends` implements inheritance; `implements` fulfills an `interface` contract. `@Override` marks polymorphic method overrides. **Encapsulation** is enforced with access modifiers: `private`, `protected`, `public` — private fields are typically exposed via getters/setters.",
+      "codeExamples": [
+        { "title": "Inheritance, interfaces, polymorphism", "code": "abstract class Animal {\n    protected String name;\n    Animal(String name) { this.name = name; }\n    abstract String speak();\n}\n\nclass Dog extends Animal {\n    Dog(String name) { super(name); }\n    @Override\n    String speak() { return name + \" says Woof!\"; }\n}\n\npublic class Main {\n    public static void main(String[] args) {\n        Animal a = new Dog(\"Rex\");\n        System.out.println(a.speak());\n    }\n}" }
+      ],
+      "keyTakeaways": [
+        "extends for class inheritance; implements for fulfilling an interface.",
+        "@Override + a shared base type is how polymorphism dispatches to the right method.",
+        "private/protected/public control encapsulation at field and method level.",
+        "abstract classes can't be instantiated and may leave methods unimplemented."
+      ],
+      "tryItYourself": [
+        { "prompt": "Create a Rectangle class with width/height fields and an area() method; print area of a 3x4 rectangle.", "starterCode": "public class Main {\n    static class Rectangle {\n        int width, height;\n        Rectangle(int w, int h) { width = w; height = h; }\n        // add area()\n    }\n    public static void main(String[] args) {\n        Rectangle r = new Rectangle(3, 4);\n        System.out.println(r.area());\n    }\n}\n" }
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Exception Handling",
+      "explanationMarkdown": "Java distinguishes **checked exceptions** (must be declared with `throws` or caught, e.g. `IOException`) from **unchecked** `RuntimeException`s (like `NullPointerException`, `ArithmeticException`). `try/catch/finally` handles them; `try-with-resources` auto-closes `AutoCloseable` resources like file streams.",
+      "codeExamples": [
+        { "title": "try/catch/finally", "code": "public class Main {\n    static double safeDivide(int a, int b) {\n        try {\n            return a / b;\n        } catch (ArithmeticException e) {\n            return Double.POSITIVE_INFINITY;\n        } finally {\n            System.out.println(\"divide attempted\");\n        }\n    }\n    public static void main(String[] args) {\n        System.out.println(safeDivide(10, 2));\n        System.out.println(safeDivide(10, 0));\n    }\n}" }
+      ],
+      "keyTakeaways": [
+        "Checked exceptions must be declared (throws) or caught; unchecked ones don't.",
+        "try-with-resources auto-closes AutoCloseable resources like streams.",
+        "finally always runs — used for cleanup regardless of an exception.",
+        "Custom exceptions extend Exception (checked) or RuntimeException (unchecked)."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write a method that parses a String to int, returning -1 on NumberFormatException.", "starterCode": "public class Main {\n    static int toIntOrDefault(String s) {\n        // use try/catch around Integer.parseInt\n        return -1;\n    }\n    public static void main(String[] args) {\n        System.out.println(toIntOrDefault(\"42\"));\n        System.out.println(toIntOrDefault(\"abc\"));\n    }\n}\n" }
+      ]
+    },
+    {
+      "order": 9,
+      "title": "Memory, References & Garbage Collection",
+      "explanationMarkdown": "Objects live on the heap; variables of reference type hold a reference to that heap object, not the object itself. Assigning one reference variable to another copies the *reference*, so both point to the same object — mutating through one is visible through the other.\n\nJava manages memory automatically via **garbage collection**: objects with no remaining references become eligible for collection, and the JVM reclaims them without manual `free()`.",
+      "codeExamples": [
+        { "title": "Reference aliasing", "code": "import java.util.ArrayList;\nimport java.util.List;\n\nList<Integer> a = new ArrayList<>(List.of(1, 2, 3));\nList<Integer> b = a;      // alias, same object\nb.add(4);\nSystem.out.println(a);    // [1, 2, 3, 4] -- a changed too" }
+      ],
+      "keyTakeaways": [
+        "Reference variables store a pointer to a heap object, not the object's bytes.",
+        "Assigning one reference to another aliases the same object — mutation is shared.",
+        "The garbage collector reclaims unreachable objects automatically.",
+        "Primitives, by contrast, are copied by value on assignment."
+      ],
+      "tryItYourself": [
+        { "prompt": "Show aliasing: create an ArrayList, assign it to another variable, mutate one, print both.", "starterCode": "import java.util.ArrayList;\nimport java.util.List;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> original = new ArrayList<>(List.of(1, 2, 3));\n        List<Integer> alias = original;\n        // mutate alias, print both\n    }\n}\n" }
+      ]
+    },
+    {
+      "order": 10,
+      "title": "File I/O & Standard Library Highlights",
+      "explanationMarkdown": "`java.nio.file.Files` and `java.io` provide file access; `Files.readAllLines(Path)` and `try (BufferedWriter w = Files.newBufferedWriter(path))` are common idioms. Wrap I/O in try-with-resources so streams close automatically even on exceptions.\n\nThe standard library ships `java.util` (Collections, generics), `java.time` (modern date/time), `java.util.stream` (functional-style pipelines over collections), and `java.util.regex` for pattern matching.",
+      "codeExamples": [
+        { "title": "Writing and reading a file, streams", "code": "import java.nio.file.*;\nimport java.util.List;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    public static void main(String[] args) throws Exception {\n        Path path = Path.of(\"data.txt\");\n        Files.write(path, List.of(\"hello\", \"world\"));\n\n        List<String> lines = Files.readAllLines(path);\n        String upper = lines.stream()\n                .map(String::toUpperCase)\n                .collect(Collectors.joining(\", \"));\n        System.out.println(upper);\n    }\n}" }
+      ],
+      "keyTakeaways": [
+        "java.nio.file.Files gives simple, modern file read/write helpers.",
+        "try-with-resources ensures streams/readers/writers are closed automatically.",
+        "java.util.stream enables functional pipelines: map/filter/collect over collections.",
+        "java.time is the modern (post-Java 8) date/time API — prefer it over java.util.Date."
+      ],
+      "tryItYourself": [
+        { "prompt": "Use a stream to filter a List<Integer> for even numbers and print the result.", "starterCode": "import java.util.List;\nimport java.util.stream.Collectors;\n\npublic class Main {\n    public static void main(String[] args) {\n        List<Integer> nums = List.of(1, 2, 3, 4, 5, 6);\n        // use nums.stream().filter(...).collect(Collectors.toList())\n    }\n}\n" }
+      ]
+    }
+  ]
+}

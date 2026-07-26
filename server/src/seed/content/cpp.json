@@ -1,0 +1,177 @@
+{
+  "id": "cpp",
+  "name": "C++",
+  "description": "A high-performance, systems-level language with manual memory control and powerful abstractions via the STL.",
+  "modules": [
+    {
+      "order": 1,
+      "title": "Syntax Basics, Variables & Data Types",
+      "explanationMarkdown": "A C++ program starts execution at `int main()`. C++ is statically and strongly typed: every variable must be declared with a type, e.g. `int x = 5;`. Fundamental types include `int`, `double`, `float`, `char`, `bool`, and `long`/`long long` for wider integers. `#include` pulls in headers like `<iostream>` for I/O.",
+      "codeExamples": [
+        { "title": "Basic variables and includes", "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int age = 36;\n    double height = 1.7;\n    bool isProgrammer = true;\n    string name = \"Ada\";\n\n    cout << name << \" is \" << age << endl;\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "Execution starts at int main(), which returns an int exit code.",
+        "C++ is statically typed — every variable has a fixed, declared type.",
+        "#include <header> brings in library functionality (e.g. <iostream>, <string>, <vector>).",
+        "std:: namespace holds most standard library names; 'using namespace std;' avoids repeating it."
+      ],
+      "tryItYourself": [
+        { "prompt": "Declare an int, a double, and a string, then print them with cout.", "starterCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    // declare variables and print them\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Operators, Expressions & Type Conversion",
+      "explanationMarkdown": "Arithmetic (`+ - * / % ++ --`), relational, and logical (`&& || !`) operators behave like Java/C. Integer division truncates; mixing an `int` with a `double` promotes the result to `double`.\n\n`static_cast<T>(value)` is the modern, explicit way to convert types (preferred over old C-style casts `(T)value`), which makes narrowing conversions visible and intentional in code review.",
+      "codeExamples": [
+        { "title": "static_cast and division", "code": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a = 7, b = 2;\n    cout << a / b << endl;                       // 3\n    cout << static_cast<double>(a) / b << endl;  // 3.5\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "Integer division truncates toward zero, same as C and Java.",
+        "static_cast<T>(x) is the preferred explicit conversion operator in modern C++.",
+        "Mixing int and double in an expression promotes the result to double.",
+        "&&, ||, ! short-circuit; & and | are bitwise operators, not logical ones."
+      ],
+      "tryItYourself": [
+        { "prompt": "Print the true (fractional) average of three ints using static_cast.", "starterCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int a = 7, b = 8, c = 10;\n    // print the average as a double\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Input & Output",
+      "explanationMarkdown": "`<iostream>` provides `cin`/`cout`/`cerr`. `cout << value` streams output; `cin >> variable` reads whitespace-delimited tokens. `getline(cin, str)` reads a full line including spaces. Manipulators like `fixed` and `setprecision(n)` (from `<iomanip>`) control float formatting.",
+      "codeExamples": [
+        { "title": "cin/cout and getline", "code": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    string name;\n    int age;\n    getline(cin, name);\n    cin >> age;\n    cout << name << \" will turn \" << age + 1 << \" next year\" << endl;\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "cin >> reads a single whitespace-delimited token at a time.",
+        "getline(cin, str) reads an entire line, including spaces.",
+        "cout supports chained << for multiple values.",
+        "<iomanip>'s setprecision/fixed control decimal output formatting."
+      ],
+      "tryItYourself": [
+        { "prompt": "Read an integer with cin and print its square.", "starterCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    int n;\n    cin >> n;\n    // print n*n\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Control Flow",
+      "explanationMarkdown": "`if/else if/else`, `for`, `while`, `do-while`, and `switch` mirror C. The range-based for loop (`for (auto& x : container)`, C++11+) iterates any container without manual indexing. `switch` falls through unless each `case` ends in `break`.",
+      "codeExamples": [
+        { "title": "Range-based for and switch", "code": "#include <iostream>\n#include <vector>\nusing namespace std;\n\nint main() {\n    vector<int> nums = {1, 2, 3, 4, 5};\n    for (auto& n : nums) {\n        if (n % 2 == 0) continue;\n        cout << n << \" \";\n    }\n    cout << endl;\n\n    int day = 3;\n    switch (day) {\n        case 1: cout << \"Mon\"; break;\n        case 2: cout << \"Tue\"; break;\n        case 3: cout << \"Wed\"; break;\n        default: cout << \"Unknown\";\n    }\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "Range-based for (auto& x : container) avoids manual index bookkeeping.",
+        "switch falls through between cases unless you add break.",
+        "auto lets the compiler deduce a variable's type from its initializer.",
+        "Conditions must evaluate to something convertible to bool."
+      ],
+      "tryItYourself": [
+        { "prompt": "Print numbers 1..20 divisible by 3 or 5.", "starterCode": "#include <iostream>\nusing namespace std;\n\nint main() {\n    for (int i = 1; i <= 20; i++) {\n        // your condition\n    }\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Functions, Parameters & Scope",
+      "explanationMarkdown": "Functions declare a return type, name, and parameter list. C++ supports **pass-by-value** (default, copies the argument), **pass-by-reference** (`void f(int& x)`, lets the function modify the caller's variable), and **pass-by-pointer** (`void f(int* x)`). Reference parameters are the idiomatic way to avoid copies or allow mutation without pointer syntax.",
+      "codeExamples": [
+        { "title": "Pass by value vs reference", "code": "#include <iostream>\nusing namespace std;\n\nvoid incByValue(int x) { x++; }\nvoid incByRef(int& x) { x++; }\n\nint main() {\n    int a = 5;\n    incByValue(a);\n    cout << a << endl; // 5, unchanged\n    incByRef(a);\n    cout << a << endl; // 6, changed\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "Pass-by-value copies the argument; the caller's variable is untouched.",
+        "Pass-by-reference (Type&) lets a function modify the caller's variable directly.",
+        "Pass-by-pointer (Type*) achieves similar mutation but needs explicit dereferencing.",
+        "Prefer const Type& for large objects you don't need to modify, to avoid copies."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write a function factorial(int n) returning long long n!, and print factorial(5).", "starterCode": "#include <iostream>\nusing namespace std;\n\nlong long factorial(int n) {\n    // implement\n    return 0;\n}\n\nint main() {\n    cout << factorial(5) << endl;\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Arrays, Strings & the STL",
+      "explanationMarkdown": "C-style arrays (`int arr[5]`) are fixed-size and don't know their own length. The **Standard Template Library (STL)** provides `std::vector` (dynamic array), `std::string` (mutable, unlike Java/Python), `std::map`, and `std::set`, along with algorithms like `sort`, `find`, `accumulate` from `<algorithm>`/`<numeric>`.",
+      "codeExamples": [
+        { "title": "vector, string, and algorithm", "code": "#include <iostream>\n#include <vector>\n#include <algorithm>\nusing namespace std;\n\nint main() {\n    vector<int> nums = {5, 3, 1, 4, 2};\n    sort(nums.begin(), nums.end());\n    for (int n : nums) cout << n << \" \";\n    cout << endl;\n\n    string s = \"hello\";\n    s += \", world\";\n    cout << s << endl;\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "std::vector<T> is the go-to dynamic array; it manages its own memory.",
+        "std::string is mutable and supports + concatenation, unlike Python/Java strings.",
+        "<algorithm> provides sort, find, count, etc. that operate on iterator ranges.",
+        "C-style arrays don't carry their length — prefer vector unless you need raw arrays."
+      ],
+      "tryItYourself": [
+        { "prompt": "Build a vector<string> of words longer than 4 characters from a given array and print them.", "starterCode": "#include <iostream>\n#include <vector>\n#include <string>\nusing namespace std;\n\nint main() {\n    string words[] = {\"cat\", \"python\", \"go\", \"programming\"};\n    vector<string> result;\n    // fill result\n    for (auto& w : result) cout << w << \" \";\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Object-Oriented Programming",
+      "explanationMarkdown": "`class` defines state (members) and behavior (methods); `public`/`private`/`protected` control encapsulation. `: public Base` expresses inheritance, and `virtual` methods enable **polymorphism** through base-class pointers/references (dispatch resolved at runtime via a vtable). Without `virtual`, method calls are resolved statically at compile time.",
+      "codeExamples": [
+        { "title": "Virtual functions and inheritance", "code": "#include <iostream>\nusing namespace std;\n\nclass Animal {\npublic:\n    string name;\n    Animal(string n) : name(n) {}\n    virtual string speak() { return name + \" makes a sound\"; }\n};\n\nclass Dog : public Animal {\npublic:\n    Dog(string n) : Animal(n) {}\n    string speak() override { return name + \" says Woof!\"; }\n};\n\nint main() {\n    Animal* a = new Dog(\"Rex\");\n    cout << a->speak() << endl;\n    delete a;\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        ": public Base expresses public inheritance.",
+        "virtual + override enables runtime polymorphism through base pointers/references.",
+        "Without virtual, the base class's method is called even for a derived object (static dispatch).",
+        "public/private/protected control access to class members (encapsulation)."
+      ],
+      "tryItYourself": [
+        { "prompt": "Create a Rectangle class with width/height and an area() method; print area of a 3x4 rectangle.", "starterCode": "#include <iostream>\nusing namespace std;\n\nclass Rectangle {\npublic:\n    int width, height;\n    Rectangle(int w, int h) : width(w), height(h) {}\n    // add area()\n};\n\nint main() {\n    Rectangle r(3, 4);\n    cout << r.area() << endl;\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Error Handling",
+      "explanationMarkdown": "C++ uses `try/catch/throw` for exceptions, similar to Java, but exceptions can be of any type (though deriving from `std::exception` is idiomatic). Unlike Java, exceptions are **not checked** — nothing forces you to declare or catch them, so unhandled exceptions terminate the program via `std::terminate`.",
+      "codeExamples": [
+        { "title": "try/catch with std::exception", "code": "#include <iostream>\n#include <stdexcept>\nusing namespace std;\n\ndouble safeDivide(int a, int b) {\n    if (b == 0) throw invalid_argument(\"division by zero\");\n    return static_cast<double>(a) / b;\n}\n\nint main() {\n    try {\n        cout << safeDivide(10, 0) << endl;\n    } catch (const exception& e) {\n        cout << \"Error: \" << e.what() << endl;\n    }\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "throw raises an exception of any type; catch(const T&) handles it.",
+        "std::exception (and subclasses like invalid_argument, runtime_error) is the idiomatic base.",
+        "Exceptions in C++ are unchecked — the compiler won't force you to handle them.",
+        "An uncaught exception calls std::terminate and aborts the program."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write a function that throws invalid_argument for a negative input, and catch it in main.", "starterCode": "#include <iostream>\n#include <stdexcept>\nusing namespace std;\n\nint requirePositive(int x) {\n    // throw if x < 0, else return x\n    return x;\n}\n\nint main() {\n    try {\n        cout << requirePositive(-5) << endl;\n    } catch (const exception& e) {\n        cout << \"Error: \" << e.what() << endl;\n    }\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 9,
+      "title": "Pointers & Manual Memory Management",
+      "explanationMarkdown": "A pointer holds a memory address (`int* p = &x;`); `*p` dereferences it. `new` allocates on the heap, and every `new` must be matched by exactly one `delete` (or `delete[]` for arrays) — forgetting this leaks memory. Modern C++ strongly prefers **smart pointers** (`std::unique_ptr`, `std::shared_ptr` from `<memory>`), which free their memory automatically via RAII when they go out of scope, eliminating manual delete calls in most code.",
+      "codeExamples": [
+        { "title": "Raw pointers vs unique_ptr", "code": "#include <iostream>\n#include <memory>\nusing namespace std;\n\nint main() {\n    int* raw = new int(42);\n    cout << *raw << endl;\n    delete raw; // must free manually\n\n    auto smart = make_unique<int>(42); // freed automatically\n    cout << *smart << endl;\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "A pointer stores an address; & takes an address, * dereferences a pointer.",
+        "Every new must be paired with exactly one delete, or you leak memory.",
+        "std::unique_ptr/shared_ptr (RAII) free memory automatically — prefer them over raw new/delete.",
+        "Dereferencing a null or dangling pointer is undefined behavior."
+      ],
+      "tryItYourself": [
+        { "prompt": "Allocate an int on the heap with make_unique, print it, and let it free automatically.", "starterCode": "#include <iostream>\n#include <memory>\nusing namespace std;\n\nint main() {\n    // auto p = make_unique<int>(...)\n    // print *p\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 10,
+      "title": "File I/O & Standard Library Highlights",
+      "explanationMarkdown": "`<fstream>` provides `ifstream` (read) and `ofstream` (write); both close automatically when they go out of scope (RAII), so explicit `close()` is optional but good practice. Beyond containers, the STL provides `<algorithm>` (sort, transform, accumulate), `<numeric>`, and `<chrono>` for time.",
+      "codeExamples": [
+        { "title": "Writing and reading a file", "code": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\n\nint main() {\n    ofstream out(\"data.txt\");\n    out << \"hello\\nworld\\n\";\n    out.close();\n\n    ifstream in(\"data.txt\");\n    string line;\n    while (getline(in, line)) {\n        cout << line << endl;\n    }\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "ifstream reads, ofstream writes; both live in <fstream>.",
+        "File streams close automatically via RAII when they go out of scope.",
+        "getline(stream, str) reads one line at a time from a file stream too.",
+        "<algorithm>/<numeric>/<chrono> round out the STL beyond containers."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write two lines to a file, then read and print them back.", "starterCode": "#include <iostream>\n#include <fstream>\n#include <string>\nusing namespace std;\n\nint main() {\n    // write then read data.txt\n    return 0;\n}\n" }
+      ]
+    }
+  ]
+}

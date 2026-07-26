@@ -1,0 +1,176 @@
+{
+  "id": "python",
+  "name": "Python",
+  "description": "A readable, general-purpose language great for scripting, data work, and web backends.",
+  "modules": [
+    {
+      "order": 1,
+      "title": "Syntax Basics, Variables & Data Types",
+      "explanationMarkdown": "Python programs are made of statements, and blocks are defined by **indentation** instead of braces. Variables are created the moment you assign a value — there's no need to declare a type up front, because Python is *dynamically typed*.\n\nThe built-in scalar types are `int`, `float`, `bool`, `str`, and the special value `None` (Python's null). Python's `int` has arbitrary precision, so it never silently overflows.\n\n### Type conversion\nUse `int()`, `float()`, `str()`, and `bool()` to convert between types explicitly. Implicit conversion only happens in a few safe cases, like `int + float -> float`.",
+      "codeExamples": [
+        { "title": "Variables and types", "code": "name = \"Ada\"\nage = 36\nheight = 1.7\nis_programmer = True\n\nprint(type(name), type(age), type(height), type(is_programmer))\n\n# explicit conversion\nage_str = str(age)\nheight_int = int(height)  # truncates to 1", "explanation": "Assignment creates the variable; type() reports the runtime type." }
+      ],
+      "keyTakeaways": [
+        "Indentation (4 spaces by convention) defines blocks — there are no curly braces.",
+        "Variables are dynamically typed: the type lives on the value, not the variable name.",
+        "int, float, bool, str, and None are the core built-in scalar types.",
+        "Use int(), float(), str(), bool() for explicit type conversion."
+      ],
+      "tryItYourself": [
+        { "prompt": "Create variables for a name (str), age (int), and gpa (float), then print them with an f-string.", "starterCode": "name = \"\"\nage = 0\ngpa = 0.0\n\n# print an f-string like: f\"{name} is {age} years old with a {gpa} GPA\"\n" }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Operators & Expressions",
+      "explanationMarkdown": "Python supports the usual arithmetic operators `+ - * / // % **`, where `/` always returns a `float` and `//` is floor division. Comparison operators (`== != < > <= >=`) return `bool`, and can be **chained**: `0 < x < 10`.\n\nBoolean logic uses the keywords `and`, `or`, `not` rather than symbols. Python also has augmented assignment (`x += 1`) and the walrus operator `:=` for assigning inside an expression.",
+      "codeExamples": [
+        { "title": "Arithmetic and comparison", "code": "a, b = 7, 2\nprint(a / b)   # 3.5\nprint(a // b)  # 3\nprint(a % b)   # 1\nprint(a ** b)  # 49\nprint(0 < a < 10 and b != 0)" }
+      ],
+      "keyTakeaways": [
+        "/ is true division (always float); // is floor division.",
+        "Comparisons can be chained: a < b < c.",
+        "Boolean operators are the words and / or / not, not symbols.",
+        "The walrus operator := assigns and returns a value in one expression."
+      ],
+      "tryItYourself": [
+        { "prompt": "Given two integers, print their quotient, floor-division result, and remainder.", "starterCode": "a = 17\nb = 5\n# print a/b, a//b, a % b\n" }
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Input & Output",
+      "explanationMarkdown": "`print()` writes to standard output; pass `sep` and `end` to control formatting. `input()` reads a line from standard input as a `str` — convert it explicitly if you need a number.\n\nString formatting is best done with **f-strings**: `f\"{value:.2f}\"` embeds expressions directly and supports format specifiers for width, precision, and alignment.",
+      "codeExamples": [
+        { "title": "Reading and formatting", "code": "name = input(\"Name: \")\nage = int(input(\"Age: \"))\nprint(f\"{name} will turn {age + 1} next year\")\nprint(\"a\", \"b\", \"c\", sep=\"-\", end=\"!\\n\")" }
+      ],
+      "keyTakeaways": [
+        "print() accepts sep and end keyword arguments.",
+        "input() always returns a string — convert with int()/float() as needed.",
+        "f-strings (f\"...\") are the idiomatic way to interpolate and format values."
+      ],
+      "tryItYourself": [
+        { "prompt": "Read a number from stdin and print its square using an f-string.", "starterCode": "n = int(input())\n# print the square\n" }
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Control Flow",
+      "explanationMarkdown": "`if / elif / else` branches on truthiness — empty strings, `0`, `None`, and empty containers are all falsy. Loops come in two forms: `for item in iterable` (the idiomatic choice for iterating) and `while condition`. `break` exits a loop early, `continue` skips to the next iteration, and loops can have an optional `else` clause that runs only if the loop wasn't broken.\n\nPython 3.10+ also has structural pattern matching via `match/case`, similar to a switch statement but far more powerful since it can match on shape, not just value.",
+      "codeExamples": [
+        { "title": "for, while, and match", "code": "for i in range(5):\n    if i == 3:\n        continue\n    print(i)\n\nn = 10\nwhile n > 0:\n    n -= 3\nprint(n)\n\nstatus = 404\nmatch status:\n    case 200:\n        print(\"OK\")\n    case 404 | 410:\n        print(\"Not found\")\n    case _:\n        print(\"Other\")" }
+      ],
+      "keyTakeaways": [
+        "for iterates over any iterable; range(n) generates 0..n-1.",
+        "Falsy values include 0, 0.0, \"\", None, [], {} — everything else is truthy.",
+        "match/case (3.10+) supports pattern matching, including | for multiple values.",
+        "Loops support an else clause that runs only when no break occurred."
+      ],
+      "tryItYourself": [
+        { "prompt": "Print all numbers from 1 to 20 that are divisible by 3 or 5.", "starterCode": "for i in range(1, 21):\n    # your condition here\n    pass\n" }
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Functions, Parameters & Scope",
+      "explanationMarkdown": "Functions are defined with `def`. Parameters can have default values, and Python supports both positional and keyword arguments, plus `*args` (variadic positional) and `**kwargs` (variadic keyword). Every function implicitly returns `None` if no `return` statement is hit.\n\nPython uses **LEGB** scoping: Local, Enclosing, Global, Built-in — a name is resolved by searching those scopes in order. Use the `global` or `nonlocal` keyword to assign to an outer-scope variable from inside a function.",
+      "codeExamples": [
+        { "title": "Defaults, *args, **kwargs", "code": "def greet(name, greeting=\"Hello\", *extra_names, **flags):\n    names = \", \".join((name, *extra_names))\n    shout = flags.get(\"shout\", False)\n    msg = f\"{greeting}, {names}!\"\n    return msg.upper() if shout else msg\n\nprint(greet(\"Ada\"))\nprint(greet(\"Ada\", \"Hey\", \"Grace\", shout=True))" }
+      ],
+      "keyTakeaways": [
+        "def defines a function; return exits and yields a value (None by default).",
+        "*args collects extra positional args into a tuple; **kwargs collects extra keyword args into a dict.",
+        "LEGB scoping resolves names: Local -> Enclosing -> Global -> Built-in.",
+        "global/nonlocal let a function rebind a name from an outer scope."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write a function factorial(n) that returns n! using a loop, and call it with 5.", "starterCode": "def factorial(n):\n    # implement\n    pass\n\nprint(factorial(5))\n" }
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Collections, Strings & Comprehensions",
+      "explanationMarkdown": "Python's core collections are `list` (mutable, ordered), `tuple` (immutable, ordered), `dict` (key-value mapping), and `set` (unique, unordered). Strings are immutable sequences of characters and support slicing (`s[1:4]`), and a large set of methods (`.split`, `.join`, `.strip`, `.replace`, ...).\n\n**List comprehensions** — `[expr for item in iterable if cond]` — are the idiomatic, fast way to build lists, and the same syntax works for dict and set comprehensions.",
+      "codeExamples": [
+        { "title": "Comprehensions and slicing", "code": "nums = [1, 2, 3, 4, 5, 6]\nsquares_of_evens = [n * n for n in nums if n % 2 == 0]\nlookup = {n: n * n for n in nums}\nprint(squares_of_evens, lookup)\n\ns = \"hello, world\"\nprint(s[:5], s.upper(), s.split(\", \"))" }
+      ],
+      "keyTakeaways": [
+        "list is mutable; tuple is immutable — both preserve order.",
+        "dict maps keys to values; set stores unique unordered elements.",
+        "Strings are immutable; slicing s[start:stop:step] never mutates the original.",
+        "List/dict/set comprehensions are the idiomatic replacement for manual append loops."
+      ],
+      "tryItYourself": [
+        { "prompt": "Given a list of words, build a list containing only words longer than 4 characters, uppercased.", "starterCode": "words = [\"cat\", \"python\", \"go\", \"programming\"]\n# result = [...]\nresult = []\nprint(result)\n" }
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Object-Oriented Programming",
+      "explanationMarkdown": "Classes are defined with `class`, and `__init__` is the constructor. Instance methods take `self` as their first parameter explicitly. **Inheritance** is expressed as `class Dog(Animal):`, and `super().__init__(...)` calls the parent constructor. **Polymorphism** means subclasses can override methods and be used interchangeably wherever the base type is expected. **Encapsulation** is convention-based: a leading underscore (`_name`) signals \"internal use\", and double underscore (`__name`) triggers name-mangling.",
+      "codeExamples": [
+        { "title": "Inheritance and polymorphism", "code": "class Animal:\n    def __init__(self, name):\n        self.name = name\n    def speak(self):\n        return f\"{self.name} makes a sound\"\n\nclass Dog(Animal):\n    def speak(self):\n        return f\"{self.name} says Woof!\"\n\nfor a in (Animal(\"Generic\"), Dog(\"Rex\")):\n    print(a.speak())" }
+      ],
+      "keyTakeaways": [
+        "__init__ is the constructor; self refers to the instance.",
+        "Inheritance: class Child(Parent) reuses and can override Parent behavior.",
+        "Polymorphism lets a Dog be treated as an Animal — the correct speak() is picked at runtime.",
+        "Encapsulation in Python is convention (_protected, __mangled), not enforced by the compiler."
+      ],
+      "tryItYourself": [
+        { "prompt": "Create a Rectangle class with width/height and an area() method, then print the area of a 3x4 rectangle.", "starterCode": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n    # add area()\n\nr = Rectangle(3, 4)\nprint(r.area())\n" }
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Error & Exception Handling",
+      "explanationMarkdown": "Python signals errors by raising exceptions. `try/except` catches them; `else` runs if no exception occurred, and `finally` always runs (cleanup). You can catch specific exception types (`except ValueError:`) or use `raise` to signal your own errors, optionally defining custom exception classes that inherit from `Exception`.",
+      "codeExamples": [
+        { "title": "try/except/finally", "code": "def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return float(\"inf\")\n    finally:\n        print(\"divide attempted\")\n\nprint(safe_divide(10, 2))\nprint(safe_divide(10, 0))" }
+      ],
+      "keyTakeaways": [
+        "raise triggers an exception; try/except catches it.",
+        "Catch the most specific exception type you can (ValueError, KeyError, ZeroDivisionError, ...).",
+        "finally always runs, whether or not an exception occurred — used for cleanup.",
+        "Custom exceptions subclass Exception."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write a function that converts a string to int, returning None if it's not convertible (catch ValueError).", "starterCode": "def to_int_or_none(s):\n    # implement with try/except\n    pass\n\nprint(to_int_or_none(\"42\"), to_int_or_none(\"abc\"))\n" }
+      ]
+    },
+    {
+      "order": 9,
+      "title": "Memory, References & Garbage Collection",
+      "explanationMarkdown": "In Python, variables are references (names bound to objects), not boxes holding raw values. Assigning `b = a` for a mutable object like a list makes `b` point to the *same* object — mutating one affects the other. Python manages memory automatically with reference counting plus a cyclic garbage collector, so there's no manual `free()`.\n\nUse `copy.copy()` for a shallow copy and `copy.deepcopy()` for a fully independent copy of nested structures.",
+      "codeExamples": [
+        { "title": "Aliasing vs copying", "code": "import copy\n\na = [1, 2, 3]\nb = a          # alias: same object\nc = copy.deepcopy(a)  # independent copy\n\nb.append(4)\nprint(a)  # [1, 2, 3, 4] -- a changed too!\nprint(c)  # [1, 2, 3] -- untouched" }
+      ],
+      "keyTakeaways": [
+        "Variables are references to objects, not the objects themselves.",
+        "Assigning a mutable object to a new name creates an alias, not a copy.",
+        "Garbage collection is automatic (refcounting + cycle detector) — no manual free().",
+        "copy.deepcopy() breaks aliasing for nested mutable structures."
+      ],
+      "tryItYourself": [
+        { "prompt": "Show aliasing: create a list, assign it to another variable, mutate one, print both.", "starterCode": "original = [1, 2, 3]\nalias = original\n# mutate alias, then print both\n" }
+      ]
+    },
+    {
+      "order": 10,
+      "title": "File I/O & Standard Library Highlights",
+      "explanationMarkdown": "Use `open(path, mode)` with a `with` block to read/write files safely — the file is auto-closed even if an exception occurs. Common modes: `\"r\"` read, `\"w\"` write (truncates), `\"a\"` append.\n\nThe standard library is famously batteries-included: `json` for serialization, `os`/`pathlib` for filesystem paths, `datetime` for dates, `collections` (Counter, defaultdict, namedtuple), `itertools`, and `re` for regular expressions.",
+      "codeExamples": [
+        { "title": "Reading/writing files and json", "code": "import json\n\nwith open(\"data.txt\", \"w\") as f:\n    f.write(\"hello\\nworld\\n\")\n\nwith open(\"data.txt\") as f:\n    lines = f.read().splitlines()\nprint(lines)\n\npayload = json.dumps({\"lines\": lines})\nprint(payload)" }
+      ],
+      "keyTakeaways": [
+        "with open(...) as f: guarantees the file is closed automatically.",
+        "Modes: 'r' read, 'w' write/truncate, 'a' append, add 'b' for binary.",
+        "json.dumps/json.loads convert between Python objects and JSON text.",
+        "collections and itertools provide high-performance building blocks beyond list/dict."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write a dict to a JSON string with json.dumps and print it.", "starterCode": "import json\ndata = {\"name\": \"Ada\", \"skills\": [\"python\", \"math\"]}\n# print json.dumps(data)\n" }
+      ]
+    }
+  ]
+}

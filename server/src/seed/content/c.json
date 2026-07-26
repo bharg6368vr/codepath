@@ -1,0 +1,177 @@
+{
+  "id": "c",
+  "name": "C",
+  "description": "The foundational systems language — minimal, close to the hardware, and the ancestor of most modern languages.",
+  "modules": [
+    {
+      "order": 1,
+      "title": "Syntax Basics, Variables & Data Types",
+      "explanationMarkdown": "A C program starts at `int main()`. C is statically typed and low-level: every variable must be declared with a fixed size/type — `int`, `float`, `double`, `char`, `long`, `short`, each with a predictable (though platform-dependent) byte size. `#include <stdio.h>` brings in the standard I/O functions like `printf`.",
+      "codeExamples": [
+        { "title": "Basic variables", "code": "#include <stdio.h>\n\nint main() {\n    int age = 36;\n    double height = 1.7;\n    char grade = 'A';\n\n    printf(\"Age: %d, Height: %.1f, Grade: %c\\n\", age, height, grade);\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "Execution starts at int main(), which returns an exit status.",
+        "Every variable has a fixed, declared type; there is no dynamic typing.",
+        "#include <header.h> pulls in library declarations (e.g. stdio.h, stdlib.h, string.h).",
+        "printf format specifiers (%d, %f, %c, %s) must match the argument types precisely."
+      ],
+      "tryItYourself": [
+        { "prompt": "Declare an int, a double, and a char, then print them with printf.", "starterCode": "#include <stdio.h>\n\nint main() {\n    // declare variables and printf them\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 2,
+      "title": "Operators, Expressions & Type Conversion",
+      "explanationMarkdown": "Arithmetic, relational, and logical operators mirror C++/Java (C came first — they borrowed from it). Integer division truncates. C has **no bool type** in classic C89 (any nonzero value is \"true\"); C99's `<stdbool.h>` adds `bool`, `true`, `false` as macros over `int`.\n\nType conversion between numeric types can happen implicitly (`int` to `double`) or explicitly via a cast: `(double)a / b`.",
+      "codeExamples": [
+        { "title": "Casting and truthiness", "code": "#include <stdio.h>\n\nint main() {\n    int a = 7, b = 2;\n    printf(\"%d\\n\", a / b);               // 3\n    printf(\"%f\\n\", (double)a / b);       // 3.500000\n\n    int flag = 5;\n    if (flag) printf(\"nonzero is true\\n\"); // any nonzero is truthy\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "Integer division truncates; cast one operand to double for a fractional result.",
+        "Classic C has no bool — 0 is false, any nonzero value is true.",
+        "(Type)expr is the explicit cast syntax.",
+        "stdbool.h (C99+) adds bool/true/false as a thin layer over int."
+      ],
+      "tryItYourself": [
+        { "prompt": "Print the true (fractional) average of three ints using a cast.", "starterCode": "#include <stdio.h>\n\nint main() {\n    int a = 7, b = 8, c = 10;\n    // print the average as a double\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 3,
+      "title": "Input & Output",
+      "explanationMarkdown": "`printf` writes formatted output; `scanf` reads formatted input, taking the **address** of each variable (`&x`) so it can write into it directly. Always check `scanf`'s return value in real code — it reports how many items were successfully parsed.",
+      "codeExamples": [
+        { "title": "scanf and printf", "code": "#include <stdio.h>\n\nint main() {\n    int age;\n    printf(\"Enter age: \");\n    scanf(\"%d\", &age);\n    printf(\"Next year you'll be %d\\n\", age + 1);\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "scanf needs the address of each variable (&var) to write into it.",
+        "printf/scanf format specifiers must match the variable's type exactly.",
+        "scanf returns the number of successfully matched items — worth checking.",
+        "Buffered stdin means leftover newlines can trip up mixed scanf calls."
+      ],
+      "tryItYourself": [
+        { "prompt": "Read an integer with scanf and print its square.", "starterCode": "#include <stdio.h>\n\nint main() {\n    int n;\n    scanf(\"%d\", &n);\n    // print n*n\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 4,
+      "title": "Control Flow",
+      "explanationMarkdown": "`if/else if/else`, `for`, `while`, `do-while`, and `switch` are C's control structures, and every other C-family language (Java, C++, JavaScript) copied this syntax. `switch` falls through between `case` labels unless each ends in `break`. There's no range-based for loop in C89 — you index manually.",
+      "codeExamples": [
+        { "title": "for loop and switch", "code": "#include <stdio.h>\n\nint main() {\n    for (int i = 1; i <= 10; i++) {\n        if (i % 2 == 0) continue;\n        printf(\"%d \", i);\n    }\n    printf(\"\\n\");\n\n    int day = 3;\n    switch (day) {\n        case 1: printf(\"Mon\"); break;\n        case 2: printf(\"Tue\"); break;\n        case 3: printf(\"Wed\"); break;\n        default: printf(\"Unknown\");\n    }\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "for/while/do-while/switch in C are the template every C-family language followed.",
+        "switch falls through unless you add break after each case.",
+        "Any nonzero condition is treated as true in if/while.",
+        "There's no built-in iterator/foreach — loops over arrays use manual indices."
+      ],
+      "tryItYourself": [
+        { "prompt": "Print numbers 1..20 divisible by 3 or 5.", "starterCode": "#include <stdio.h>\n\nint main() {\n    for (int i = 1; i <= 20; i++) {\n        // your condition\n    }\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 5,
+      "title": "Functions, Parameters & Scope",
+      "explanationMarkdown": "Functions declare a return type, name, and parameter list, and must be declared (prototyped) before use if defined later in the file. C is strictly **pass-by-value**: to let a function modify a caller's variable, you must pass a **pointer** to it (`void f(int* x)`), and the function dereferences it (`*x = ...`) to write through.",
+      "codeExamples": [
+        { "title": "Pass by value vs by pointer", "code": "#include <stdio.h>\n\nvoid incByValue(int x) { x++; }\nvoid incByPointer(int* x) { (*x)++; }\n\nint main() {\n    int a = 5;\n    incByValue(a);\n    printf(\"%d\\n\", a);       // 5, unchanged\n    incByPointer(&a);\n    printf(\"%d\\n\", a);       // 6, changed\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "C is always pass-by-value — arguments are copied into the function's parameters.",
+        "To mutate a caller's variable, pass a pointer to it and dereference (*p) inside.",
+        "A function must be declared (prototype) before it's called, unless defined earlier in the file.",
+        "Local variables have block scope and are destroyed when the block exits."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write a function factorial(int n) returning long n!, and print factorial(5).", "starterCode": "#include <stdio.h>\n\nlong factorial(int n) {\n    // implement\n    return 0;\n}\n\nint main() {\n    printf(\"%ld\\n\", factorial(5));\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 6,
+      "title": "Arrays, Strings & String Manipulation",
+      "explanationMarkdown": "Arrays are fixed-size, contiguous blocks of memory; `arr[i]` is shorthand for `*(arr + i)` — array indexing is really pointer arithmetic. C has **no built-in string type**: a string is just a `char[]` terminated by a null byte `'\\0'`. `<string.h>` provides `strlen`, `strcpy`, `strcmp`, `strcat` for manipulating them — all of which require careful buffer-size management to avoid overflow.",
+      "codeExamples": [
+        { "title": "Arrays and C-strings", "code": "#include <stdio.h>\n#include <string.h>\n\nint main() {\n    int nums[5] = {1, 2, 3, 4, 5};\n    for (int i = 0; i < 5; i++) printf(\"%d \", nums[i]);\n    printf(\"\\n\");\n\n    char greeting[32] = \"Hello\";\n    strcat(greeting, \", world\");\n    printf(\"%s (len=%zu)\\n\", greeting, strlen(greeting));\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "arr[i] is equivalent to *(arr + i) — arrays and pointers are closely related.",
+        "A C string is a char array ending in a '\\0' null terminator.",
+        "strlen/strcpy/strcmp/strcat (string.h) operate on null-terminated char arrays.",
+        "Buffer sizes must be large enough manually — C won't stop you from overflowing them."
+      ],
+      "tryItYourself": [
+        { "prompt": "Reverse a C-string in place using a two-pointer swap.", "starterCode": "#include <stdio.h>\n#include <string.h>\n\nvoid reverseString(char* s) {\n    // swap chars from both ends toward the middle\n}\n\nint main() {\n    char s[] = \"hello\";\n    reverseString(s);\n    printf(\"%s\\n\", s);\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 7,
+      "title": "Structs (C's Alternative to Classes)",
+      "explanationMarkdown": "C has no classes, but `struct` groups related fields into one type — the foundation object-oriented languages built on. Structs hold only data; \"methods\" are just ordinary functions that take a `struct` (or pointer to one) as their first argument. `typedef struct {...} Name;` avoids repeating the `struct` keyword everywhere.",
+      "codeExamples": [
+        { "title": "Defining and using a struct", "code": "#include <stdio.h>\n\ntypedef struct {\n    int width;\n    int height;\n} Rectangle;\n\nint area(Rectangle r) {\n    return r.width * r.height;\n}\n\nint main() {\n    Rectangle r = {3, 4};\n    printf(\"%d\\n\", area(r));\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "struct groups related fields into a single named type.",
+        "C structs hold data only — 'methods' are free functions taking the struct as a parameter.",
+        "typedef struct {...} Name; lets you write Name instead of struct Name.",
+        "Passing a large struct by value copies it — pass a pointer (Rectangle*) to avoid that."
+      ],
+      "tryItYourself": [
+        { "prompt": "Define a Rectangle struct and an area() function; print the area of a 3x4 rectangle.", "starterCode": "#include <stdio.h>\n\ntypedef struct {\n    int width;\n    int height;\n} Rectangle;\n\nint area(Rectangle r) {\n    // implement\n    return 0;\n}\n\nint main() {\n    Rectangle r = {3, 4};\n    printf(\"%d\\n\", area(r));\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 8,
+      "title": "Error Handling",
+      "explanationMarkdown": "C has no exceptions. Errors are typically signaled through **return values** (e.g. a function returns `-1` or `NULL` on failure) and the global `errno` variable, inspected with `perror()` or `strerror(errno)`. Callers are expected to check every return value that can fail — nothing enforces this, which is a common source of bugs.",
+      "codeExamples": [
+        { "title": "Checking return values and errno", "code": "#include <stdio.h>\n#include <errno.h>\n#include <string.h>\n\nint main() {\n    FILE* f = fopen(\"missing.txt\", \"r\");\n    if (f == NULL) {\n        printf(\"Error: %s\\n\", strerror(errno));\n        return 1;\n    }\n    fclose(f);\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "C has no try/catch — functions signal failure via return value (NULL, -1, etc.).",
+        "errno is set by many standard functions on failure; strerror()/perror() decode it.",
+        "The caller is responsible for checking every fallible return value.",
+        "Forgetting an error check is a leading cause of real-world C bugs."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write a function safeDivide that returns 0 and prints an error message when dividing by zero.", "starterCode": "#include <stdio.h>\n\nint safeDivide(int a, int b) {\n    // check b == 0, print an error, return 0; otherwise return a / b\n    return 0;\n}\n\nint main() {\n    printf(\"%d\\n\", safeDivide(10, 0));\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 9,
+      "title": "Pointers & Manual Memory Management",
+      "explanationMarkdown": "Pointers are central to C: `int* p = &x;` stores the address of `x`, and `*p` reads/writes through it. Dynamic memory comes from `malloc`/`calloc` (heap allocation) and must be released with `free()` — there is no garbage collector. Forgetting `free()` leaks memory; using memory after `free()` (a \"dangling pointer\") or writing past an allocation's bounds is undefined behavior.",
+      "codeExamples": [
+        { "title": "malloc and free", "code": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    int* arr = malloc(5 * sizeof(int));\n    if (arr == NULL) return 1;\n\n    for (int i = 0; i < 5; i++) arr[i] = i * i;\n    for (int i = 0; i < 5; i++) printf(\"%d \", arr[i]);\n    printf(\"\\n\");\n\n    free(arr); // must free every malloc\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "& takes an address; * dereferences a pointer to read/write the pointee.",
+        "malloc/calloc allocate heap memory; every successful malloc must be matched by free().",
+        "There is no garbage collector — you are fully responsible for memory lifetime.",
+        "Use-after-free, double-free, and buffer overruns are undefined behavior and common bug sources."
+      ],
+      "tryItYourself": [
+        { "prompt": "Allocate an array of 5 ints with malloc, fill it with squares, print it, and free it.", "starterCode": "#include <stdio.h>\n#include <stdlib.h>\n\nint main() {\n    // malloc, fill, print, free\n    return 0;\n}\n" }
+      ]
+    },
+    {
+      "order": 10,
+      "title": "File I/O & Standard Library / Header Highlights",
+      "explanationMarkdown": "`<stdio.h>`'s `fopen`/`fread`/`fwrite`/`fprintf`/`fclose` handle file access; always check `fopen`'s return for `NULL` and call `fclose` when done. Other key headers: `<stdlib.h>` (malloc, atoi, exit), `<string.h>` (string ops), `<math.h>` (sqrt, pow — link with `-lm`), and `<ctype.h>` (isalpha, isdigit). Macros defined with `#define` are a lightweight, header-driven form of code reuse unique to C's preprocessor.",
+      "codeExamples": [
+        { "title": "Writing/reading a file and a macro", "code": "#include <stdio.h>\n\n#define SQUARE(x) ((x) * (x))\n\nint main() {\n    FILE* out = fopen(\"data.txt\", \"w\");\n    fprintf(out, \"hello\\nworld\\n\");\n    fclose(out);\n\n    char line[64];\n    FILE* in = fopen(\"data.txt\", \"r\");\n    while (fgets(line, sizeof(line), in)) {\n        printf(\"%s\", line);\n    }\n    fclose(in);\n\n    printf(\"SQUARE(5) = %d\\n\", SQUARE(5));\n    return 0;\n}" }
+      ],
+      "keyTakeaways": [
+        "fopen/fprintf/fgets/fclose form the standard file I/O toolkit.",
+        "Always check fopen's return value for NULL before using the file handle.",
+        "#define macros are textually substituted by the preprocessor before compilation.",
+        "math.h functions typically require linking the math library (-lm) on Linux."
+      ],
+      "tryItYourself": [
+        { "prompt": "Write two lines to a file, then read and print them back with fgets.", "starterCode": "#include <stdio.h>\n\nint main() {\n    // write then read data.txt\n    return 0;\n}\n" }
+      ]
+    }
+  ]
+}
