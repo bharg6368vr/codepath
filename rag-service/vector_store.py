@@ -32,14 +32,15 @@ def chunk_language_content(language_id):
 
     chunks = []
     for module in data["modules"]:
-        base_text = f"# {module['title']}\n\n{module['explanationMarkdown']}"
-        chunks.append({
-            "id": f"{language_id}-{module['order']}-overview",
-            "languageId": language_id,
-            "moduleTitle": module["title"],
-            "moduleOrder": module["order"],
-            "text": base_text,
-        })
+        pages = module.get("pages") or [{"title": module["title"], "markdown": module.get("explanationMarkdown", "")}]
+        for i, page in enumerate(pages):
+            chunks.append({
+                "id": f"{language_id}-{module['order']}-page-{i}",
+                "languageId": language_id,
+                "moduleTitle": module["title"],
+                "moduleOrder": module["order"],
+                "text": f"# {module['title']} — {page['title']}\n\n{page['markdown']}",
+            })
         takeaways = "\n".join(f"- {k}" for k in module.get("keyTakeaways", []))
         if takeaways:
             chunks.append({
@@ -106,3 +107,16 @@ def retrieve_diverse(language_id, query, top_k_per_module=1):
             selected.append(chunk)
 
     return selected
+
+
+def get_all_takeaways_chunks(language_id):
+    """
+    Every module has exactly one 'key takeaways' chunk (see
+    chunk_language_content). Similarity-based retrieval doesn't guarantee
+    it's picked for every module — a module's page/example chunks can
+    outscore its own takeaways chunk for a generic query, silently starving
+    that module of quiz material. This bypasses ranking entirely so quiz
+    generation always has a fact to draw from for every module.
+    """
+    index = load_index(language_id)
+    return [c for c in index["chunks"] if c["id"].endswith("-takeaways")]

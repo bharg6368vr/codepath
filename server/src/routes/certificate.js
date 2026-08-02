@@ -1,21 +1,24 @@
 const express = require('express');
-const { v4: uuidv4 } = require('uuid');
 const { collection } = require('../db/store');
 const { requireAuth } = require('../middleware/auth');
 const { streamCertificatePdf } = require('../services/certificateService');
+const { generateCertificateId } = require('../services/certificateId');
 
 const router = express.Router();
 const certificates = collection('certificates');
 const quizAttempts = collection('quizAttempts');
 const languages = collection('languages');
 
+const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'http://localhost:5173').replace(/\/$/, '');
+
+function withVerifyUrl(cert) {
+  return { ...cert, verifyUrl: `${PUBLIC_APP_URL}/verify/${cert.certificateId}` };
+}
+
 router.post('/:languageId/issue', requireAuth, (req, res) => {
   const { languageId } = req.params;
   const lang = languages.find((l) => l.id === languageId);
   if (!lang) return res.status(404).json({ error: 'Unknown language' });
-
-  const existing = certificates.find((c) => c.userId === req.user.id && c.languageId === languageId);
-  if (existing) return res.json(existing);
 
   const passedAttempt = quizAttempts
     .filter((a) => a.userId === req.user.id && a.languageId === languageId && a.passed)
@@ -25,8 +28,23 @@ router.post('/:languageId/issue', requireAuth, (req, res) => {
     return res.status(403).json({ error: 'You must pass the quiz for this language before claiming a certificate' });
   }
 
+  // A certificate may already exist from an earlier pass — if the learner has
+  // since retaken the quiz, keep the same certificate ID (so old verification
+  // links keep working) but refresh the score to their latest result.
+  const existing = certificates.find((c) => c.userId === req.user.id && c.languageId === languageId);
+  if (existing) {
+    if (existing.score === passedAttempt.score) {
+      return res.json(withVerifyUrl(existing));
+    }
+    const updated = certificates.update(
+      (c) => c.certificateId === existing.certificateId,
+      { score: passedAttempt.score, issuedAt: new Date().toISOString() }
+    );
+    return res.json(withVerifyUrl(updated));
+  }
+
   const cert = {
-    certificateId: uuidv4(),
+    certificateId: generateCertificateId(languageId),
     userId: req.user.id,
     languageId,
     learnerName: req.user.name,
@@ -34,14 +52,14 @@ router.post('/:languageId/issue', requireAuth, (req, res) => {
     issuedAt: new Date().toISOString(),
   };
   certificates.insert(cert);
-  res.status(201).json(cert);
+  res.status(201).json(withVerifyUrl(cert));
 });
 
 // Public: verification metadata (no auth required)
 router.get('/:certificateId', (req, res) => {
   const cert = certificates.find((c) => c.certificateId === req.params.certificateId);
   if (!cert) return res.status(404).json({ error: 'Certificate not found' });
-  res.json(cert);
+  res.json(withVerifyUrl(cert));
 });
 
 // Public: PDF download (no auth required, shareable link)

@@ -93,7 +93,7 @@ export default function Quiz() {
         {attempt.questions.map((q, i) => (
           <div key={q.id} className="card p-4">
             <p className="text-slate-100 font-medium mb-3">{i + 1}. {q.question}</p>
-            {q.type === 'mcq' ? (
+            {q.type === 'mcq' || q.type === 'true_false' ? (
               <div className="space-y-2">
                 {q.options.map((opt, oi) => (
                   <label

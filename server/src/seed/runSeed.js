@@ -26,7 +26,7 @@ function seedLanguage(fileName) {
     languageId: data.id,
     order: m.order,
     title: m.title,
-    explanationMarkdown: m.explanationMarkdown,
+    pages: m.pages || [],
     codeExamples: m.codeExamples || [],
     keyTakeaways: m.keyTakeaways || [],
     tryItYourself: m.tryItYourself || [],

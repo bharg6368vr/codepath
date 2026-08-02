@@ -18,7 +18,7 @@ router.post('/:languageId/generate', async (req, res) => {
   if (!lang) return res.status(404).json({ error: 'Unknown language' });
 
   try {
-    const rawQuestions = await ragClient.generateQuiz(languageId, 8);
+    const rawQuestions = await ragClient.generateQuiz(languageId);
     const questions = rawQuestions.map((q) => ({ id: uuidv4(), ...q }));
 
     const attempt = {

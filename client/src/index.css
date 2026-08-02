@@ -47,3 +47,11 @@ body {
 .prose-content pre { @apply bg-slate-900 text-slate-100 rounded-lg p-4 overflow-x-auto my-3; }
 .prose-content pre code { @apply bg-transparent p-0; }
 .prose-content strong { @apply font-semibold text-slate-100; }
+
+/* Compact prose inside chat bubbles — the default prose-content sizing is
+   tuned for full-width course pages, not a narrow chat panel. */
+.prose-chat p { @apply my-1.5 text-sm leading-snug; }
+.prose-chat ul, .prose-chat ol { @apply my-1.5 pl-5 text-sm; }
+.prose-chat h1, .prose-chat h2, .prose-chat h3 { @apply text-sm font-semibold mt-2 mb-1; }
+.prose-chat pre { @apply my-2 p-2.5 text-xs; }
+.prose-chat code { @apply text-xs; }

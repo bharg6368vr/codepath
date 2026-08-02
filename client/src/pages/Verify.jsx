@@ -36,7 +36,16 @@ export default function Verify() {
           </p>
           <p className="text-slate-400 text-sm mt-3">Score: {cert.score}%</p>
           <p className="text-slate-400 text-sm">Issued: {new Date(cert.issuedAt).toLocaleDateString()}</p>
-          <p className="text-slate-500 text-xs mt-4 font-mono break-all">{cert.certificateId}</p>
+          <div className="mt-4 pt-4 border-t border-emerald-500/20 text-left space-y-2">
+            <div>
+              <p className="text-slate-500 text-[11px] uppercase tracking-wide">Certificate ID</p>
+              <p className="text-slate-400 text-xs font-mono break-all">{cert.certificateId}</p>
+            </div>
+            <div>
+              <p className="text-slate-500 text-[11px] uppercase tracking-wide">Verification address</p>
+              <p className="text-slate-400 text-xs font-mono break-all">{cert.verifyUrl}</p>
+            </div>
+          </div>
         </div>
       )}
     </div>
