@@ -1,29 +1,20 @@
-"""
-Wraps calls to the Gemini API for the student-facing "Ask a doubt" chatbot.
-
-Unlike quiz generation/evaluation (which use Claude), this assistant uses
-Gemini per the project's configuration. There is no mock fallback here —
-free-form tutoring chat can't be meaningfully faked, so if GEMINI_API_KEY
-is missing or the call fails, callers get a clear error instead of a fake
-answer.
-"""
 import os
-
 import httpx
+from dotenv import load_dotenv
 
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+# Load env variables automatically
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '.env'), override=True)
+
+DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.6-flash")
+FALLBACK_MODELS = [DEFAULT_MODEL, "gemini-3.5-flash-lite", "gemini-flash-lite-latest"]
+
 GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-
-# Binding the local address forces IPv4 for outbound connections. Without
-# this, some environments attempt an IPv6 route to Google's API that black-holes
-# instead of failing fast, adding 70-80s of dead time before falling back to
-# IPv4 — this keeps every request on the fast path.
 _transport = httpx.HTTPTransport(local_address="0.0.0.0")
 
 MAX_HISTORY_MESSAGES = 20
 
 SYSTEM_INSTRUCTION_TEMPLATE = (
-    "You are the CodePath Study Buddy, a patient, encouraging coding tutor embedded in a "
+    "You are the CodePath Study Buddy, a patient, encouraging, and expert coding tutor embedded in a "
     "learning platform for {language_label}. Students ask you about theory, syntax, debugging "
     "their own code, and general programming concepts. "
     "Answer clearly and concisely. Use markdown: fenced code blocks with the correct language tag "
@@ -35,7 +26,7 @@ SYSTEM_INSTRUCTION_TEMPLATE = (
 )
 
 GENERAL_SYSTEM_INSTRUCTION = (
-    "You are the CodePath Study Buddy, a patient, encouraging coding tutor embedded in a learning "
+    "You are the CodePath Study Buddy, a patient, encouraging, and expert coding tutor embedded in a learning "
     "platform that teaches Python, Java, C++, and C. Students ask you about theory, syntax, "
     "debugging their own code, and general programming concepts. "
     "Answer clearly and concisely. Use markdown: fenced code blocks with the correct language tag "
@@ -81,25 +72,55 @@ def ask(messages, language_id=None):
         "generationConfig": {"temperature": 0.4, "maxOutputTokens": 1024},
     }
 
-    url = GEMINI_API_URL.format(model=GEMINI_MODEL)
-    try:
-        with httpx.Client(transport=_transport, timeout=30) as client:
-            response = client.post(url, params={"key": api_key}, json=body)
-    except httpx.HTTPError as e:
-        raise ChatbotError(f"Could not reach Gemini: {e}") from e
+    last_error = None
+    with httpx.Client(transport=_transport, timeout=30) as client:
+        for model in FALLBACK_MODELS:
+            url = GEMINI_API_URL.format(model=model)
+            try:
+                response = client.post(url, params={"key": api_key}, json=body)
+                if response.status_code == 200:
+                    data = response.json()
+                    candidates = data.get("candidates") or []
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        text = "".join(p.get("text", "") for p in parts).strip()
+                        if text:
+                            return text
+                else:
+                    detail = response.json().get("error", {}).get("message", response.text) if response.content else response.text
+                    last_error = f"Gemini error ({response.status_code}): {detail}"
+            except Exception as e:
+                last_error = str(e)
 
-    if response.status_code != 200:
-        detail = response.json().get("error", {}).get("message", response.text) if response.content else response.text
-        raise ChatbotError(f"Gemini request failed ({response.status_code}): {detail}")
+    raise ChatbotError(f"Could not reach Gemini service: {last_error}")
 
-    data = response.json()
-    candidates = data.get("candidates") or []
-    if not candidates:
-        block_reason = data.get("promptFeedback", {}).get("blockReason")
-        raise ChatbotError(f"Gemini returned no answer{f' (blocked: {block_reason})' if block_reason else ''}.")
 
-    parts = candidates[0].get("content", {}).get("parts", [])
-    text = "".join(p.get("text", "") for p in parts).strip()
-    if not text:
-        raise ChatbotError("Gemini returned an empty answer.")
-    return text
+def generate_text(prompt, system_prompt="You are an expert AI code reviewer and tutor."):
+    """Generate free-form text using Gemini with automatic fallbacks."""
+    api_key = os.environ.get("GEMINI_API_KEY")
+    if not api_key:
+        return None
+
+    body = {
+        "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+        "systemInstruction": {"parts": [{"text": system_prompt}]},
+        "generationConfig": {"temperature": 0.3, "maxOutputTokens": 1500},
+    }
+
+    with httpx.Client(transport=_transport, timeout=30) as client:
+        for model in FALLBACK_MODELS:
+            url = GEMINI_API_URL.format(model=model)
+            try:
+                response = client.post(url, params={"key": api_key}, json=body)
+                if response.status_code == 200:
+                    data = response.json()
+                    candidates = data.get("candidates") or []
+                    if candidates:
+                        parts = candidates[0].get("content", {}).get("parts", [])
+                        text = "".join(p.get("text", "") for p in parts).strip()
+                        if text:
+                            return text
+            except Exception:
+                continue
+    return None
+

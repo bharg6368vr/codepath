@@ -3,9 +3,11 @@ const { v4: uuidv4 } = require('uuid');
 const { collection } = require('../db/store');
 const { requireAuth } = require('../middleware/auth');
 const ragClient = require('../services/ragClient');
+const AnalyticsService = require('../services/analyticsService');
 
 const router = express.Router();
 const quizAttempts = collection('quizAttempts');
+const progress = collection('progress');
 const languages = collection('languages');
 
 const PASSING_THRESHOLD = parseInt(process.env.QUIZ_PASS_THRESHOLD || '70', 10);
@@ -86,6 +88,19 @@ router.post('/:attemptId/submit', async (req, res) => {
     (a) => a.id === attemptId,
     { userAnswers: answers || {}, score, passed, submittedAt: new Date().toISOString() }
   );
+
+  if (passed) {
+    progress.update(
+      (p) => p.userId === req.user.id && p.languageId === attempt.languageId,
+      { status: 'passed' }
+    );
+  }
+
+  AnalyticsService.trackActivity(req.user.id, 'quiz_submitted', {
+    languageId: attempt.languageId,
+    score,
+    passed
+  });
 
   res.json({ score, passed, passingThreshold: PASSING_THRESHOLD, feedback });
 });

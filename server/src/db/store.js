@@ -12,6 +12,10 @@ const DEFAULT_DB = {
   progress: [],
   quizAttempts: [],
   certificates: [],
+  bookmarks: [],
+  userNotes: [],
+  onboardingState: [],
+  analytics: [],
 };
 
 function load() {
@@ -27,6 +31,23 @@ let db = load();
 
 function persist() {
   fs.writeFileSync(DB_PATH, JSON.stringify(db, null, 2));
+}
+
+function getStore() {
+  return db;
+}
+
+function updateStore(newDb) {
+  if (newDb && typeof newDb === 'object') {
+    db = newDb;
+  }
+  persist();
+  return db;
+}
+
+function saveStore() {
+  persist();
+  return db;
 }
 
 // Simple collection accessor: db.collection('users').find(...), .insert(...), etc.
@@ -65,4 +86,4 @@ function collection(name) {
   };
 }
 
-module.exports = { collection, persist };
+module.exports = { collection, persist, getStore, updateStore, saveStore };

@@ -1,7 +1,8 @@
 import axios from 'axios'
 
+const rawBaseUrl = import.meta.env.VITE_API_URL || '/api'
 const client = axios.create({
-  baseURL: '/api',
+  baseURL: rawBaseUrl,
 })
 
 client.interceptors.request.use((config) => {
@@ -22,8 +23,10 @@ client.interceptors.response.use(
     if (error.response?.status === 401 && !isAuthEndpoint && localStorage.getItem('codepath_token')) {
       localStorage.removeItem('codepath_token')
       localStorage.removeItem('codepath_user')
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login'
+      const base = import.meta.env.BASE_URL || '/'
+      const loginPath = base.endsWith('/') ? `${base}login` : `${base}/login`
+      if (window.location.pathname !== loginPath) {
+        window.location.href = loginPath
       }
     }
     return Promise.reject(error)

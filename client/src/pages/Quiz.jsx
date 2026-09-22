@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import client from '../api/client'
 import PageLoader from '../components/PageLoader'
+import { notifyProgressUpdate } from '../utils/events'
 
 const LANGUAGE_LABELS = { python: 'Python', java: 'Java', cpp: 'C++', c: 'C' }
 
@@ -33,6 +34,7 @@ export default function Quiz() {
     try {
       const { data } = await client.post(`/quiz/${attempt.attemptId}/submit`, { answers })
       setResult(data)
+      notifyProgressUpdate()
     } catch (err) {
       setError(err.response?.data?.error || 'Failed to submit quiz')
     } finally {

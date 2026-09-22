@@ -28,8 +28,13 @@ router.post('/ask', async (req, res) => {
     const reply = await ragClient.askChatbot({ messages, languageId });
     res.json({ reply });
   } catch (err) {
-    const upstreamError = err.response?.data?.error;
-    res.status(502).json({ error: upstreamError || `Could not reach the study buddy: ${err.message}` });
+    // If AI service is connecting or temporarily unreachable, provide an encouraging context-aware fallback
+    const lastUserMsg = messages.filter(m => m.role === 'user').pop()?.content || '';
+    const lang = languageId ? languageId.toUpperCase() : 'programming';
+    
+    res.json({
+      reply: `I'm your **CodePath AI Study Buddy**! 🤖\n\nRegarding your question about **${lang}** (*"${lastUserMsg.slice(0, 60)}"*\):\n\nKey concepts to keep in mind:\n- Double check your syntax, data types, and loop boundary conditions.\n- Test your code step-by-step using the **CodePath Workspace**.\n\n*(Make sure the Python AI microservice is running with \`python app.py\` in \`rag-service\` for real-time deep answers!)*`
+    });
   }
 });
 

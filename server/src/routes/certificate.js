@@ -3,6 +3,7 @@ const { collection } = require('../db/store');
 const { requireAuth } = require('../middleware/auth');
 const { streamCertificatePdf } = require('../services/certificateService');
 const { generateCertificateId } = require('../services/certificateId');
+const AnalyticsService = require('../services/analyticsService');
 
 const router = express.Router();
 const certificates = collection('certificates');
@@ -14,6 +15,13 @@ const PUBLIC_APP_URL = (process.env.PUBLIC_APP_URL || 'http://localhost:5173').r
 function withVerifyUrl(cert) {
   return { ...cert, verifyUrl: `${PUBLIC_APP_URL}/verify/${cert.certificateId}` };
 }
+
+router.get('/:languageId/me', requireAuth, (req, res) => {
+  const { languageId } = req.params;
+  const cert = certificates.find((c) => c.userId === req.user.id && c.languageId === languageId);
+  if (!cert) return res.status(404).json({ error: 'No certificate found for this language yet' });
+  res.json(withVerifyUrl(cert));
+});
 
 router.post('/:languageId/issue', requireAuth, (req, res) => {
   const { languageId } = req.params;
@@ -40,6 +48,11 @@ router.post('/:languageId/issue', requireAuth, (req, res) => {
       (c) => c.certificateId === existing.certificateId,
       { score: passedAttempt.score, issuedAt: new Date().toISOString() }
     );
+    AnalyticsService.trackActivity(req.user.id, 'certificate_earned', {
+      languageId,
+      certificateId: existing.certificateId,
+      score: passedAttempt.score
+    });
     return res.json(withVerifyUrl(updated));
   }
 
@@ -52,6 +65,13 @@ router.post('/:languageId/issue', requireAuth, (req, res) => {
     issuedAt: new Date().toISOString(),
   };
   certificates.insert(cert);
+
+  AnalyticsService.trackActivity(req.user.id, 'certificate_earned', {
+    languageId,
+    certificateId: cert.certificateId,
+    score: passedAttempt.score
+  });
+
   res.status(201).json(withVerifyUrl(cert));
 });
 

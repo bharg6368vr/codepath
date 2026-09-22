@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import InteractiveGreetingHero from '../components/InteractiveGreetingHero'
 
 const LANGUAGES = [
   { icon: '🐍', name: 'Python' },
@@ -32,29 +33,33 @@ const FEATURES = [
 
 export default function Home() {
   return (
-    <div>
-      <div className="max-w-4xl mx-auto px-6 pt-20 pb-16 text-center">
-        <div className="inline-flex items-center gap-2 text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-3 py-1 mb-6">
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-          Self-paced · No cost to start
+    <div className="max-w-5xl mx-auto px-6 py-12">
+      {/* Interactive Conversation Guide */}
+      <InteractiveGreetingHero />
+
+      {/* Top Value Banner */}
+      <div className="text-center pt-8 pb-12">
+        <div className="inline-flex items-center gap-2 text-xs font-medium text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-3.5 py-1 mb-5">
+          <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 -ml-3.5" />
+          Self-paced · Zero infrastructure · Free to start
         </div>
-        <h1 className="text-4xl sm:text-5xl font-bold tracking-tight text-slate-100">
-          Learn to code with <span className="text-emerald-400">CodePath</span>
+        <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-slate-100">
+          Master programming with <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">CodePath</span>
         </h1>
-        <p className="mt-4 text-lg text-slate-400 max-w-2xl mx-auto">
-          Self-paced tracks for Python, Java, C++ and C. Read, practice in a live editor,
-          take an AI-generated quiz, and earn a certificate.
+        <p className="mt-4 text-base sm:text-lg text-slate-400 max-w-2xl mx-auto leading-relaxed">
+          Structured courses for Python, Java, C++, and C. Read interactive lessons, practice in an embedded Monaco editor, and earn verified certificates.
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-4">
-          <Link to="/languages" className="btn-primary px-6 py-3">Start learning</Link>
-          <Link to="/workspace" className="btn-secondary px-6 py-3">Try the workspace</Link>
+          <Link to="/languages" className="btn-primary px-6 py-3">Explore All Courses →</Link>
+          <Link to="/workspace" className="btn-secondary px-6 py-3">Open Compiler Workspace 💻</Link>
         </div>
 
-        <div className="mt-14 flex justify-center gap-8 flex-wrap">
+        <div className="mt-12 flex justify-center gap-8 flex-wrap">
           {LANGUAGES.map((l) => (
-            <div key={l.name} className="flex flex-col items-center gap-1.5 text-slate-400">
-              <span className="text-3xl">{l.icon}</span>
-              <span className="text-xs">{l.name}</span>
+            <div key={l.name} className="flex flex-col items-center gap-1.5 text-slate-400 hover:text-white transition-colors cursor-pointer group">
+              <span className="text-3xl group-hover:scale-125 transition-transform">{l.icon}</span>
+              <span className="text-xs font-medium">{l.name}</span>
             </div>
           ))}
         </div>

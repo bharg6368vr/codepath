@@ -21,4 +21,8 @@ function requireAuth(req, res, next) {
   }
 }
 
-module.exports = { requireAuth, JWT_SECRET };
+// Support all import patterns across all routes
+module.exports = requireAuth;
+module.exports.requireAuth = requireAuth;
+module.exports.authMiddleware = requireAuth;
+module.exports.JWT_SECRET = JWT_SECRET;

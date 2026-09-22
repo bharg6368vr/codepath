@@ -4,6 +4,7 @@ const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const { collection } = require('../db/store');
 const { JWT_SECRET } = require('../middleware/auth');
+const AnalyticsService = require('../services/analyticsService');
 
 const router = express.Router();
 const users = collection('users');
@@ -30,6 +31,7 @@ router.post('/signup', async (req, res) => {
   const passwordHash = await bcrypt.hash(password, 10);
   const user = { id: uuidv4(), name, email, passwordHash, createdAt: new Date().toISOString() };
   users.insert(user);
+  AnalyticsService.trackActivity(user.id, 'signup');
   res.status(201).json({ token: sign(user), user: publicUser(user) });
 });
 
@@ -40,6 +42,7 @@ router.post('/login', async (req, res) => {
   if (!user) return res.status(401).json({ error: 'Invalid email or password' });
   const ok = await bcrypt.compare(password, user.passwordHash);
   if (!ok) return res.status(401).json({ error: 'Invalid email or password' });
+  AnalyticsService.trackActivity(user.id, 'login');
   res.json({ token: sign(user), user: publicUser(user) });
 });
 

@@ -4,7 +4,11 @@ import { useAuth } from '../context/AuthContext'
 
 const NAV_LINKS = [
   { to: '/languages', label: 'Courses' },
+  { to: '/videos', label: '📺 Videos' },
   { to: '/workspace', label: 'Workspace' },
+  { to: '/arcade', label: '🕹️ Arcade' },
+  { to: '/dashboard', label: 'Dashboard' },
+  { to: '/leaderboard', label: 'Leaderboard' },
 ]
 
 export default function Navbar() {
@@ -13,7 +17,9 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
 
   const linkClass = ({ isActive }) =>
-    `text-sm transition-colors ${isActive ? 'text-emerald-400 font-medium' : 'text-slate-300 hover:text-emerald-400'}`
+    `text-sm transition-colors ${
+      isActive ? 'text-emerald-400 font-medium' : 'text-slate-300 hover:text-emerald-400'
+    }`
 
   return (
     <nav className="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800">
@@ -23,6 +29,7 @@ export default function Navbar() {
           CodePath
         </Link>
 
+        {/* Desktop Navigation */}
         <div className="hidden md:flex items-center gap-7">
           {NAV_LINKS.map((l) => (
             <NavLink key={l.to} to={l.to} className={linkClass}>
@@ -31,8 +38,16 @@ export default function Navbar() {
           ))}
           {user ? (
             <div className="flex items-center gap-4">
-              <span className="text-slate-400 text-sm">Hi, {user.name.split(' ')[0]}</span>
-              <button onClick={() => { logout(); navigate('/') }} className="btn-secondary py-1.5 px-3.5 text-sm">
+              <span className="text-slate-400 text-sm">
+                Hi, {user.name ? user.name.split(' ')[0] : 'Developer'}
+              </span>
+              <button
+                onClick={() => {
+                  logout()
+                  navigate('/')
+                }}
+                className="btn-secondary py-1.5 px-3.5 text-sm"
+              >
                 Log out
               </button>
             </div>
@@ -44,6 +59,7 @@ export default function Navbar() {
           )}
         </div>
 
+        {/* Mobile Hamburger Button */}
         <button
           className="md:hidden text-slate-300 p-2 -mr-2"
           aria-label="Toggle menu"
@@ -57,24 +73,39 @@ export default function Navbar() {
         </button>
       </div>
 
+      {/* Mobile Menu Dropdown */}
       {menuOpen && (
         <div className="md:hidden border-t border-slate-800 px-6 py-4 space-y-3 bg-slate-950">
           {NAV_LINKS.map((l) => (
-            <NavLink key={l.to} to={l.to} className="block text-slate-200 text-sm" onClick={() => setMenuOpen(false)}>
+            <NavLink
+              key={l.to}
+              to={l.to}
+              className="block text-slate-200 text-sm py-1 hover:text-emerald-400 transition-colors"
+              onClick={() => setMenuOpen(false)}
+            >
               {l.label}
             </NavLink>
           ))}
           {user ? (
-            <button
-              onClick={() => { logout(); setMenuOpen(false); navigate('/') }}
-              className="btn-secondary w-full py-2 text-sm"
-            >
-              Log out
-            </button>
+            <div className="pt-2 border-t border-slate-800/80 space-y-2">
+              <p className="text-slate-400 text-xs px-1">
+                Signed in as <strong className="text-slate-200">{user.name}</strong>
+              </p>
+              <button
+                onClick={() => {
+                  logout()
+                  setMenuOpen(false)
+                  navigate('/')
+                }}
+                className="btn-secondary w-full py-2 text-sm"
+              >
+                Log out
+              </button>
+            </div>
           ) : (
-            <div className="flex gap-3">
-              <Link to="/login" className="btn-secondary flex-1 py-2 text-sm" onClick={() => setMenuOpen(false)}>Log in</Link>
-              <Link to="/signup" className="btn-primary flex-1 py-2 text-sm" onClick={() => setMenuOpen(false)}>Sign up</Link>
+            <div className="flex gap-3 pt-2">
+              <Link to="/login" className="btn-secondary flex-1 py-2 text-sm text-center" onClick={() => setMenuOpen(false)}>Log in</Link>
+              <Link to="/signup" className="btn-primary flex-1 py-2 text-sm text-center" onClick={() => setMenuOpen(false)}>Sign up</Link>
             </div>
           )}
         </div>

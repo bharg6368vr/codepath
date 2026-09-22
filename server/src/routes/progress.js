@@ -1,6 +1,7 @@
 const express = require('express');
 const { collection } = require('../db/store');
 const { requireAuth } = require('../middleware/auth');
+const AnalyticsService = require('../services/analyticsService');
 
 const router = express.Router();
 const progress = collection('progress');
@@ -11,7 +12,7 @@ router.use(requireAuth);
 function getOrCreate(userId, languageId) {
   let rec = progress.find((p) => p.userId === userId && p.languageId === languageId);
   if (!rec) {
-    rec = { userId, languageId, completedModuleIds: [], status: 'in_progress' };
+    rec = { userId, languageId, completedModuleIds: [], status: 'in_progress', isEnrolled: true, createdAt: new Date().toISOString() };
     progress.insert(rec);
   }
   return rec;
@@ -37,8 +38,11 @@ router.post('/:languageId/complete-module/:moduleId', (req, res) => {
 
   const updated = progress.update(
     (p) => p.userId === req.user.id && p.languageId === languageId,
-    { completedModuleIds, status }
+    { completedModuleIds, status, isEnrolled: true }
   );
+
+  AnalyticsService.trackActivity(req.user.id, 'module_completed', { languageId, moduleId });
+
   res.json(updated);
 });
 

@@ -9,10 +9,21 @@ const path = require('path');
 
 const TIMEOUT_MS = 8000;
 
+function resolveCommand(command, { platform = process.platform } = {}) {
+  if (platform !== 'win32') return command;
+  if (command === 'python3') return 'python';
+  if (command === 'gcc') return 'gcc';
+  if (command === 'g++') return 'g++';
+  if (command === 'javac') return 'javac';
+  if (command === 'java') return 'java';
+  return command;
+}
+
 function run(cmd, args, { cwd, input }) {
+  const executable = resolveCommand(cmd);
   return new Promise((resolve) => {
     const start = Date.now();
-    const child = spawn(cmd, args, { cwd });
+    const child = spawn(executable, args, { cwd });
     let stdout = '';
     let stderr = '';
     let timedOut = false;
@@ -87,4 +98,4 @@ async function execute(language, code, stdin) {
   }
 }
 
-module.exports = { execute };
+module.exports = { execute, resolveCommand };

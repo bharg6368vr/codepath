@@ -4,14 +4,22 @@ from dotenv import load_dotenv
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
-load_dotenv()
+load_dotenv(dotenv_path=os.path.join(os.path.dirname(__file__), '.env'), override=True)
 
 import claude_client
 import gemini_client
 import vector_store
 
+# Import new AI feature blueprints
+from welcome_bot import welcome_bp
+from code_review import code_review_bp
+
 app = Flask(__name__)
 CORS(app)
+
+# Register new AI feature blueprints
+app.register_blueprint(welcome_bp, url_prefix='/api/welcome')
+app.register_blueprint(code_review_bp, url_prefix='/api/code-review')
 
 LANGUAGES = ["python", "java", "cpp", "c"]
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import client from '../api/client'
 import CodeEditor from '../components/CodeEditor'
+import CodeReviewPanel from '../components/CodeReviewPanel'
 
 const LANGUAGES = [
   { id: 'python', name: 'Python' },
@@ -13,6 +14,7 @@ export default function Workspace() {
   const [language, setLanguage] = useState('python')
   const [problems, setProblems] = useState([])
   const [activeProblem, setActiveProblem] = useState(null)
+  const [showReview, setShowReview] = useState(false)
 
   useEffect(() => {
     setActiveProblem(null)
@@ -56,6 +58,16 @@ export default function Workspace() {
               </button>
             ))}
           </div>
+
+          <div className="pt-4 mt-6 border-t border-slate-800">
+            <button
+              onClick={() => setShowReview(true)}
+              className="w-full py-2.5 px-3 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition shadow-md shadow-emerald-500/5"
+            >
+              <span>🔍</span>
+              <span>AI Code Review & Debug</span>
+            </button>
+          </div>
         </aside>
 
         <main>
@@ -77,6 +89,11 @@ export default function Workspace() {
           />
         </main>
       </div>
+
+      <CodeReviewPanel
+        isOpen={showReview}
+        onClose={() => setShowReview(false)}
+      />
     </div>
   )
 }
