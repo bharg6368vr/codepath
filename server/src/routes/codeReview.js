@@ -10,7 +10,7 @@ router.post('/explain-code', async (req, res) => {
     const response = await axios.post(`${RAG_SERVICE_URL}/api/code-review/explain-code`, {
       code,
       language
-    });
+    }, { timeout: 4000 });
     res.json(response.data);
   } catch (error) {
     const lang = req.body.language || 'code';
@@ -28,7 +28,7 @@ router.post('/code-review', async (req, res) => {
     const response = await axios.post(`${RAG_SERVICE_URL}/api/code-review/code-review`, {
       code,
       language
-    });
+    }, { timeout: 4000 });
     res.json(response.data);
   } catch (error) {
     res.json({
@@ -46,7 +46,7 @@ router.post('/debug-help', async (req, res) => {
       code,
       error,
       language
-    });
+    }, { timeout: 4000 });
     res.json(response.data);
   } catch (err) {
     res.json({

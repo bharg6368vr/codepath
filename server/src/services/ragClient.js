@@ -8,7 +8,7 @@ async function generateQuiz(languageId) {
     const { data } = await axios.post(
       `${RAG_SERVICE_URL}/quiz/generate`,
       { languageId },
-      { timeout: 8000 }
+      { timeout: 25000 }
     );
     if (Array.isArray(data.questions) && data.questions.length > 0) {
       return data.questions;

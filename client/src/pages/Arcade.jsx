@@ -590,237 +590,220 @@ export default function Arcade() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 sm:p-6 md:p-10">
-      <div className="max-w-5xl mx-auto space-y-8">
-        
-        {/* Header with Arcade Level and XP */}
-        <div className="border-b border-slate-800 pb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-3xl animate-float">🕹️</span>
-              <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-white flex items-center gap-2">
-                CodePath <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400">Arcade</span>
-              </h1>
-            </div>
-            <p className="text-slate-400 text-sm">Fresh, dynamic microlearning mini-games with randomized challenges every run!</p>
-          </div>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-8">
+      {/* Header with Arcade Level and XP */}
+      <div className="card p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">
+            Daily Challenge &amp; Practice Arena
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#181C24] mt-0.5 flex items-center gap-2">
+            <span>🕹️ CodePath Arcade</span>
+          </h1>
+          <p className="text-[#4A5262] text-sm mt-1">
+            Dynamic microlearning mini-games with randomized coding challenges every run.
+          </p>
+        </div>
 
-          {/* User Level & XP Banner */}
-          <div className="flex items-center gap-4 bg-slate-900/90 border border-slate-800 p-3.5 rounded-2xl shadow-xl">
-            <div className="text-center px-2">
-              <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Level</p>
-              <p className="text-2xl font-black text-emerald-400">Lv {stats.userLevel || 1}</p>
+        <div className="flex items-center gap-4 bg-[#FAF5EC] border border-[#E6DAC6] px-5 py-3 rounded-2xl">
+          <div className="text-center px-2">
+            <p className="text-[10px] uppercase font-bold text-[#6A7385] tracking-wider">Level</p>
+            <p className="font-display text-2xl font-extrabold text-[#D95B16]">Lv {stats.userLevel || 1}</p>
+          </div>
+          <div className="h-8 w-px bg-[#E6DAC6]" />
+          <div className="text-center px-2">
+            <p className="text-[10px] uppercase font-bold text-[#6A7385] tracking-wider">Arcade XP</p>
+            <p className="font-display text-xl font-extrabold text-[#2563EB]">⚡ {stats.totalXp || 0} XP</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Tab Selector */}
+      {!activeGame && (
+        <div className="inline-flex gap-1.5 bg-white p-1.5 rounded-full border border-[#E6DAC6]">
+          <button
+            type="button"
+            onClick={() => setTab('games')}
+            className={`px-5 py-2 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer ${
+              tab === 'games' ? 'bg-[#D95B16] text-white shadow-xs' : 'text-[#4A5262] hover:text-[#181C24]'
+            }`}
+          >
+            🎮 Mini-Games Hub
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('leaderboard')}
+            className={`px-5 py-2 rounded-full font-bold text-xs sm:text-sm transition cursor-pointer ${
+              tab === 'leaderboard' ? 'bg-[#D95B16] text-white shadow-xs' : 'text-[#4A5262] hover:text-[#181C24]'
+            }`}
+          >
+            🏆 Arcade High Scores
+          </button>
+        </div>
+      )}
+
+      {/* --- SCREEN: GAME CARDS (MAIN HUB) --- */}
+      {!activeGame && tab === 'games' && (
+        <div className="space-y-6 animate-fade-in-up">
+          {lastGameResult && (
+            <div className="p-4 bg-[#ECFDF3] border border-[#15803D]/30 rounded-2xl flex items-center justify-between gap-4 animate-fade-in-up">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">🎉</span>
+                <div>
+                  <p className="text-sm font-bold text-[#15803D]">Challenge Completed!</p>
+                  <p className="text-xs text-[#181C24]">
+                    Score: <strong>{lastGameResult.score} pts</strong> · Earned <strong>+{lastGameResult.xpEarned} XP</strong>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setLastGameResult(null)}
+                className="btn-secondary py-1 px-3 text-xs"
+              >
+                Dismiss ✕
+              </button>
             </div>
-            <div className="h-8 w-px bg-slate-800" />
-            <div className="text-center px-2">
-              <p className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Arcade XP</p>
-              <p className="text-xl font-bold text-amber-400">⚡ {stats.totalXp || 0} XP</p>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Game 1: Speed Bug Hunt */}
+            <div className="card p-6 hover:border-[#F47C2C] transition-all flex flex-col justify-between group">
+              <div>
+                <div className="flex justify-between items-center mb-4">
+                  <span className="text-3xl p-3 bg-[#FFF1E6] border border-[#F47C2C]/30 rounded-2xl">🐛</span>
+                  <span className="text-[10px] uppercase font-bold text-[#B8470B] bg-[#FFF1E6] px-2.5 py-1 rounded-full border border-[#F47C2C]/30">
+                    5 Bugs · 20s
+                  </span>
+                </div>
+                <h2 className="font-display text-xl font-extrabold text-[#181C24]">Speed Bug Hunt</h2>
+                <p className="text-[#4A5262] text-xs mt-2 leading-relaxed">
+                  Spot the exact syntax or logic bug in dynamically selected snippets before the timer runs out.
+                </p>
+                <div className="mt-4 pt-3 border-t border-[#EFE5D5] flex items-center justify-between text-xs">
+                  <span className="text-[#6A7385]">High Score:</span>
+                  <span className="font-bold text-[#D95B16]">{stats.highScores?.bugHunt || 0} pts</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveGame('bug_hunt')}
+                className="btn-primary mt-6 w-full py-3 text-sm"
+              >
+                Start Bug Hunt →
+              </button>
+            </div>
+
+            {/* Game 2: Output Oracle */}
+            <div className="card p-6 hover:border-[#2563EB] transition-all flex flex-col justify-between group">
+              <div>
+                <div className="flex justify-between items-center mb-4">
+                  <span className="text-3xl p-3 bg-[#EEF4FF] border border-[#2563EB]/25 rounded-2xl">🔮</span>
+                  <span className="text-[10px] uppercase font-bold text-[#2563EB] bg-[#EEF4FF] px-2.5 py-1 rounded-full border border-[#2563EB]/25">
+                    6 Questions · Blitz
+                  </span>
+                </div>
+                <h2 className="font-display text-xl font-extrabold text-[#181C24]">Output Oracle</h2>
+                <p className="text-[#4A5262] text-xs mt-2 leading-relaxed">
+                  Fast-paced 45s blitz! Predict the exact stdout output across Python, Java, C++, and C.
+                </p>
+                <div className="mt-4 pt-3 border-t border-[#EFE5D5] flex items-center justify-between text-xs">
+                  <span className="text-[#6A7385]">High Score:</span>
+                  <span className="font-bold text-[#2563EB]">{stats.highScores?.outputOracle || 0} pts</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveGame('output_oracle')}
+                className="mt-6 w-full py-3 rounded-full bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm transition cursor-pointer"
+              >
+                Start Output Oracle →
+              </button>
+            </div>
+
+            {/* Game 3: Code Block Assembler */}
+            <div className="card p-6 hover:border-[#15803D] transition-all flex flex-col justify-between group">
+              <div>
+                <div className="flex justify-between items-center mb-4">
+                  <span className="text-3xl p-3 bg-[#ECFDF3] border border-[#15803D]/25 rounded-2xl">🧩</span>
+                  <span className="text-[10px] uppercase font-bold text-[#15803D] bg-[#ECFDF3] px-2.5 py-1 rounded-full border border-[#15803D]/25">
+                    3 Puzzles · Logic
+                  </span>
+                </div>
+                <h2 className="font-display text-xl font-extrabold text-[#181C24]">Block Assembler</h2>
+                <p className="text-[#4A5262] text-xs mt-2 leading-relaxed">
+                  Solve Parsons algorithm puzzles! Reorder scrambled lines of code into executable sequences.
+                </p>
+                <div className="mt-4 pt-3 border-t border-[#EFE5D5] flex items-center justify-between text-xs">
+                  <span className="text-[#6A7385]">High Score:</span>
+                  <span className="font-bold text-[#15803D]">{stats.highScores?.codeAssembler || 0} pts</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setActiveGame('assembler')}
+                className="mt-6 w-full py-3 rounded-full bg-[#15803D] hover:bg-[#166534] text-white font-bold text-sm transition cursor-pointer"
+              >
+                Start Assembler →
+              </button>
             </div>
           </div>
         </div>
+      )}
 
-        {/* Tab Selector (Games vs Arcade Leaderboard) */}
-        {!activeGame && (
-          <div className="flex gap-2">
-            <button
-              onClick={() => setTab('games')}
-              className={`px-5 py-2.5 rounded-xl font-bold text-sm transition cursor-pointer flex items-center gap-2 ${
-                tab === 'games'
-                  ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
-                  : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
-              }`}
-            >
-              🎮 Mini-Games Hub
-            </button>
-            <button
-              onClick={() => setTab('leaderboard')}
-              className={`px-5 py-2.5 rounded-xl font-bold text-sm transition cursor-pointer flex items-center gap-2 ${
-                tab === 'leaderboard'
-                  ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
-                  : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
-              }`}
-            >
-              🏆 Arcade High Scores
-            </button>
-          </div>
-        )}
-
-        {/* --- SCREEN: GAME CARDS (MAIN HUB) --- */}
-        {!activeGame && tab === 'games' && (
-          <div className="space-y-6 animate-fade-in-up">
-            
-            {/* Last Game Result Toast */}
-            {lastGameResult && (
-              <div className="p-4 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-between gap-4 animate-fade-in-up">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">🎉</span>
-                  <div>
-                    <p className="text-sm font-bold text-emerald-400">Game Completed Successfully!</p>
-                    <p className="text-xs text-slate-300">
-                      Score: <strong>{lastGameResult.score} pts</strong> · Earned <strong>+{lastGameResult.xpEarned} XP</strong>
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setLastGameResult(null)}
-                  className="text-xs text-slate-400 hover:text-white px-2 py-1 bg-slate-800 rounded-lg cursor-pointer"
+      {/* --- SCREEN: ARCADE LEADERBOARD --- */}
+      {!activeGame && tab === 'leaderboard' && (
+        <div className="card p-6 animate-fade-in-up">
+          <h2 className="font-display text-xl font-extrabold text-[#181C24] mb-4 flex items-center gap-2">
+            🏆 Global Arcade Leaders
+          </h2>
+          {leaderboard.length > 0 ? (
+            <div className="space-y-2.5">
+              {leaderboard.map((player) => (
+                <div
+                  key={player.userId}
+                  className="flex items-center justify-between p-4 bg-[#FAF5EC] border border-[#E6DAC6] rounded-2xl"
                 >
-                  Dismiss ✕
-                </button>
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              
-              {/* Game 1: Speed Bug Hunt */}
-              <div className="card p-6 bg-gradient-to-b from-slate-900 to-slate-900/40 border border-slate-800 hover:border-red-500/50 transition-all flex flex-col justify-between group hover:shadow-2xl hover:shadow-red-500/10">
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-4xl p-3 bg-red-500/10 border border-red-500/20 rounded-2xl group-hover:scale-110 transition-transform">
-                      🐛
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm ${
+                        player.rank === 1
+                          ? 'bg-[#FEF3C7] text-[#B45309]'
+                          : player.rank === 2
+                          ? 'bg-slate-200 text-[#181C24]'
+                          : player.rank === 3
+                          ? 'bg-[#FFF1E6] text-[#B8470B]'
+                          : 'bg-white border border-[#E6DAC6] text-[#6A7385]'
+                      }`}
+                    >
+                      {player.rank <= 3 ? ['🥇', '🥈', '🥉'][player.rank - 1] : `#${player.rank}`}
                     </span>
-                    <span className="text-[10px] uppercase font-bold text-red-400 bg-red-500/10 px-2.5 py-1 rounded-full border border-red-500/20">
-                      5 Dynamic Bugs · 20s
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-white group-hover:text-red-400 transition-colors">Speed Bug Hunt</h3>
-                  <p className="text-slate-400 text-xs mt-2 leading-relaxed">
-                    Spot the exact syntax or logic bug in dynamically generated code snippets before the timer expires. Click the buggy line to score!
-                  </p>
-                  <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">High Score:</span>
-                    <span className="font-bold text-amber-400">{stats.highScores?.bugHunt || 0} pts</span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setActiveGame('bug_hunt')}
-                  className="mt-6 w-full py-3 bg-red-500 hover:bg-red-400 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg shadow-red-500/20 cursor-pointer"
-                >
-                  Start Bug Hunt 🚀
-                </button>
-              </div>
-
-              {/* Game 2: Output Oracle */}
-              <div className="card p-6 bg-gradient-to-b from-slate-900 to-slate-900/40 border border-slate-800 hover:border-purple-500/50 transition-all flex flex-col justify-between group hover:shadow-2xl hover:shadow-purple-500/10">
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-4xl p-3 bg-purple-500/10 border border-purple-500/20 rounded-2xl group-hover:scale-110 transition-transform">
-                      🔮
-                    </span>
-                    <span className="text-[10px] uppercase font-bold text-purple-400 bg-purple-500/10 px-2.5 py-1 rounded-full border border-purple-500/20">
-                      6 Random Questions · Blitz
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-white group-hover:text-purple-400 transition-colors">Output Oracle</h3>
-                  <p className="text-slate-400 text-xs mt-2 leading-relaxed">
-                    Fast-paced 45s blitz! Guess the exact stdout output of shuffled tricky questions across Python, Java, C++, and C.
-                  </p>
-                  <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">High Score:</span>
-                    <span className="font-bold text-amber-400">{stats.highScores?.outputOracle || 0} pts</span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setActiveGame('output_oracle')}
-                  className="mt-6 w-full py-3 bg-purple-500 hover:bg-purple-400 text-white font-bold text-sm rounded-xl transition shadow-lg shadow-purple-500/20 cursor-pointer"
-                >
-                  Start Output Oracle ⚡
-                </button>
-              </div>
-
-              {/* Game 3: Code Block Assembler */}
-              <div className="card p-6 bg-gradient-to-b from-slate-900 to-slate-900/40 border border-slate-800 hover:border-cyan-500/50 transition-all flex flex-col justify-between group hover:shadow-2xl hover:shadow-cyan-500/10">
-                <div>
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="text-4xl p-3 bg-cyan-500/10 border border-cyan-500/20 rounded-2xl group-hover:scale-110 transition-transform">
-                      🧩
-                    </span>
-                    <span className="text-[10px] uppercase font-bold text-cyan-400 bg-cyan-500/10 px-2.5 py-1 rounded-full border border-cyan-500/20">
-                      3 Random Puzzles · Logic
-                    </span>
-                  </div>
-                  <h3 className="text-xl font-bold text-white group-hover:text-cyan-400 transition-colors">Block Assembler</h3>
-                  <p className="text-slate-400 text-xs mt-2 leading-relaxed">
-                    Solve Parsons algorithm puzzles! Reorder scrambled lines of code to form correct, executable algorithm sequences.
-                  </p>
-                  <div className="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                    <span className="text-slate-400">High Score:</span>
-                    <span className="font-bold text-amber-400">{stats.highScores?.codeAssembler || 0} pts</span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setActiveGame('assembler')}
-                  className="mt-6 w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer"
-                >
-                  Start Assembler 🧩
-                </button>
-              </div>
-
-            </div>
-          </div>
-        )}
-
-        {/* --- SCREEN: ARCADE LEADERBOARD --- */}
-        {!activeGame && tab === 'leaderboard' && (
-          <div className="card p-6 border border-slate-800 animate-fade-in-up">
-            <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-              🏆 Global Arcade Leaders
-            </h3>
-            {leaderboard.length > 0 ? (
-              <div className="space-y-2">
-                {leaderboard.map((player) => (
-                  <div
-                    key={player.userId}
-                    className="flex items-center justify-between p-3.5 bg-slate-950/60 border border-slate-800 rounded-xl"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm ${
-                        player.rank === 1 ? 'bg-amber-400 text-slate-950' :
-                        player.rank === 2 ? 'bg-slate-300 text-slate-950' :
-                        player.rank === 3 ? 'bg-amber-700 text-white' : 'bg-slate-800 text-slate-400'
-                      }`}>
-                        {player.rank <= 3 ? ['🥇', '🥈', '🥉'][player.rank - 1] : `#${player.rank}`}
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-white capitalize">{player.name}</p>
-                        <p className="text-xs text-slate-400">Level {player.level} · {player.gamesPlayed} games played</p>
-                      </div>
+                    <div>
+                      <p className="text-sm font-bold text-[#181C24] capitalize">{player.name}</p>
+                      <p className="text-xs text-[#6A7385]">Level {player.level} · {player.gamesPlayed} games played</p>
                     </div>
-                    <span className="text-sm font-bold text-amber-400">⚡ {player.totalXp} XP</span>
                   </div>
-                ))}
-              </div>
-            ) : (
-              <p className="text-center text-slate-400 py-8">Play any mini-game to record the first high score!</p>
-            )}
-          </div>
-        )}
+                  <span className="text-sm font-extrabold text-[#D95B16]">⚡ {player.totalXp} XP</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <p className="text-center text-[#6A7385] py-8 text-sm">
+              Play any mini-game to record the first high score!
+            </p>
+          )}
+        </div>
+      )}
 
-        {/* --- ACTIVE GAME 1: BUG HUNT --- */}
-        {activeGame === 'bug_hunt' && (
-          <BugHuntGame
-            onExit={handleExitGame}
-            onSubmitScore={(score, xp) => handleScoreSubmit('bug_hunt', score, xp)}
-          />
-        )}
-
-        {/* --- ACTIVE GAME 2: OUTPUT ORACLE --- */}
-        {activeGame === 'output_oracle' && (
-          <OutputOracleGame
-            onExit={handleExitGame}
-            onSubmitScore={(score, xp) => handleScoreSubmit('output_oracle', score, xp)}
-          />
-        )}
-
-        {/* --- ACTIVE GAME 3: CODE ASSEMBLER --- */}
-        {activeGame === 'assembler' && (
-          <CodeAssemblerGame
-            onExit={handleExitGame}
-            onSubmitScore={(score, xp) => handleScoreSubmit('code_assembler', score, xp)}
-          />
-        )}
-
-      </div>
+      {activeGame === 'bug_hunt' && (
+        <BugHuntGame onExit={handleExitGame} onSubmitScore={(score, xp) => handleScoreSubmit('bug_hunt', score, xp)} />
+      )}
+      {activeGame === 'output_oracle' && (
+        <OutputOracleGame onExit={handleExitGame} onSubmitScore={(score, xp) => handleScoreSubmit('output_oracle', score, xp)} />
+      )}
+      {activeGame === 'assembler' && (
+        <CodeAssemblerGame onExit={handleExitGame} onSubmitScore={(score, xp) => handleScoreSubmit('code_assembler', score, xp)} />
+      )}
     </div>
   );
 }
@@ -934,39 +917,33 @@ function BugHuntGame({ onExit, onSubmitScore }) {
   if (gameOver) {
     const isVictory = hearts > 0;
     return (
-      <div className="card p-8 text-center max-w-lg mx-auto space-y-6 animate-fade-in-up border border-slate-800 shadow-2xl">
-        <span className="text-6xl block animate-bounce">{isVictory ? '🏆' : '💀'}</span>
+      <div className="card p-8 text-center max-w-lg mx-auto space-y-6 animate-fade-in-up">
+        <span className="text-6xl block">{isVictory ? '🏆' : '💀'}</span>
         <div>
-          <h2 className="text-2xl font-black text-white">
+          <h2 className="font-display text-2xl font-extrabold text-[#181C24]">
             {isVictory ? 'Bug Hunt Cleared!' : 'Out of Hearts!'}
           </h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#6A7385] mt-1">
             {isVictory ? 'You spotted all software bugs in record time!' : 'Keep practicing to master your debugging reflexes!'}
           </p>
         </div>
 
-        <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 grid grid-cols-2 gap-4">
+        <div className="bg-[#FAF5EC] p-5 rounded-2xl border border-[#E6DAC6] grid grid-cols-2 gap-4">
           <div className="text-center">
-            <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">Final Score</p>
-            <p className="text-3xl font-black text-emerald-400 mt-1">{score} pts</p>
+            <p className="text-xs text-[#6A7385] uppercase font-bold tracking-wider">Final Score</p>
+            <p className="font-display text-3xl font-extrabold text-[#D95B16] mt-1">{score} pts</p>
           </div>
           <div className="text-center">
-            <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">XP Earned</p>
-            <p className="text-3xl font-black text-amber-400 mt-1">+{Math.round(score * 1.5)} XP</p>
+            <p className="text-xs text-[#6A7385] uppercase font-bold tracking-wider">XP Earned</p>
+            <p className="font-display text-3xl font-extrabold text-[#2563EB] mt-1">+{Math.round(score * 1.5)} XP</p>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <button
-            onClick={onExit}
-            className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm rounded-xl transition shadow-lg shadow-emerald-500/20 cursor-pointer"
-          >
-            ⬅️ Return to Arcade Hub
+          <button type="button" onClick={onExit} className="btn-primary w-full py-3 text-sm">
+            ← Return to Arcade Hub
           </button>
-          <button
-            onClick={restartWithNewQuestions}
-            className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl transition border border-slate-700 cursor-pointer"
-          >
+          <button type="button" onClick={restartWithNewQuestions} className="btn-secondary w-full py-3 text-sm">
             New Questions 🔄
           </button>
         </div>
@@ -977,15 +954,14 @@ function BugHuntGame({ onExit, onSubmitScore }) {
   if (rounds.length === 0) return null;
 
   return (
-    <div className="card p-6 border border-slate-800 space-y-6 animate-fade-in-up">
-      {/* Game status bar */}
-      <div className="flex justify-between items-center border-b border-slate-800 pb-4">
-        <div className="flex items-center gap-2">
-          <button onClick={onExit} className="text-xs text-slate-400 hover:text-white px-3 py-1.5 bg-slate-800 rounded-lg cursor-pointer transition">
+    <div className="card p-6 space-y-6 animate-fade-in-up">
+      <div className="flex flex-wrap justify-between items-center gap-3 border-b border-[#EFE5D5] pb-4">
+        <div className="flex items-center gap-2.5">
+          <button type="button" onClick={onExit} className="btn-secondary py-1.5 px-3 text-xs">
             ← Exit Game
           </button>
-          <span className="text-sm font-bold text-white">Round {roundIdx + 1} of {rounds.length}</span>
-          <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 text-emerald-400">
+          <span className="text-sm font-bold text-[#181C24]">Round {roundIdx + 1} of {rounds.length}</span>
+          <span className="text-xs uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#FFF1E6] text-[#B8470B]">
             {currentRound.language.toUpperCase()}
           </span>
         </div>
@@ -995,29 +971,24 @@ function BugHuntGame({ onExit, onSubmitScore }) {
             {'❤️'.repeat(Math.max(0, hearts))}
             {'🖤'.repeat(Math.max(0, 3 - hearts))}
           </div>
-          <div className="text-sm font-mono font-bold text-amber-400">
-            ⏱️ {timeLeft}s
-          </div>
-          <div className="text-sm font-bold text-emerald-400">
-            Score: {score}
-          </div>
+          <div className="text-sm font-mono font-bold text-[#D95B16]">⏱️ {timeLeft}s</div>
+          <div className="text-sm font-bold text-[#15803D]">Score: {score}</div>
         </div>
       </div>
 
       <div>
-        <h3 className="text-lg font-bold text-white mb-1">Click the line that has the BUG! 🎯</h3>
-        <p className="text-xs text-slate-400">Scenario: {currentRound.title}</p>
+        <h2 className="font-display text-lg font-extrabold text-[#181C24] mb-1">Click the line that has the BUG! 🎯</h2>
+        <p className="text-xs text-[#6A7385]">Scenario: {currentRound.title}</p>
       </div>
 
-      {/* Code Snippet with Clickable Lines */}
-      <div className="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden font-mono text-sm">
+      <div className="bg-[#181C24] border border-[#E6DAC6] rounded-2xl overflow-hidden font-mono text-sm">
         {currentRound.lines.map((line, idx) => {
-          let lineStyle = 'hover:bg-slate-900 border-l-4 border-transparent';
+          let lineStyle = 'hover:bg-white/5 border-l-4 border-transparent';
           if (feedback) {
             if (idx === currentRound.bugLineIndex) {
-              lineStyle = 'bg-red-500/20 border-l-4 border-red-500 text-red-200';
+              lineStyle = 'bg-red-500/25 border-l-4 border-red-400 text-red-200';
             } else if (selectedLine === idx) {
-              lineStyle = 'bg-slate-800 border-l-4 border-slate-600 opacity-60';
+              lineStyle = 'bg-white/10 border-l-4 border-slate-400 opacity-60';
             }
           }
 
@@ -1027,23 +998,21 @@ function BugHuntGame({ onExit, onSubmitScore }) {
               onClick={() => handleLineClick(idx)}
               className={`px-4 py-2.5 flex items-center gap-4 cursor-pointer transition-colors ${lineStyle}`}
             >
-              <span className="text-slate-600 select-none w-6 text-right text-xs">{idx + 1}</span>
-              <span className="text-slate-200">{line}</span>
+              <span className="text-slate-500 select-none w-6 text-right text-xs">{idx + 1}</span>
+              <span className="text-slate-100">{line}</span>
             </div>
           );
         })}
       </div>
 
-      {/* Feedback Panel */}
       {feedback && (
-        <div className={`p-4 rounded-xl border animate-fade-in-up ${
-          feedback.isCorrect ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : 'bg-red-500/10 border-red-500/40 text-red-300'
-        }`}>
-          <p className="text-sm font-medium">{feedback.explanation}</p>
-          <button
-            onClick={handleNextRound}
-            className="mt-3 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer shadow-md shadow-emerald-500/20"
-          >
+        <div
+          className={`p-4 rounded-2xl border animate-fade-in-up ${
+            feedback.isCorrect ? 'bg-[#ECFDF3] border-[#15803D]/30 text-[#15803D]' : 'bg-red-50 border-red-200 text-red-700'
+          }`}
+        >
+          <p className="text-sm font-semibold">{feedback.explanation}</p>
+          <button type="button" onClick={handleNextRound} className="btn-primary mt-3 px-5 py-2 text-xs">
             {roundIdx + 1 < rounds.length ? 'Next Bug →' : 'View Final Score 🎉'}
           </button>
         </div>
@@ -1137,37 +1106,31 @@ function OutputOracleGame({ onExit, onSubmitScore }) {
 
   if (gameOver) {
     return (
-      <div className="card p-8 text-center max-w-lg mx-auto space-y-6 animate-fade-in-up border border-slate-800 shadow-2xl">
-        <span className="text-6xl block animate-bounce">🔮</span>
+      <div className="card p-8 text-center max-w-lg mx-auto space-y-6 animate-fade-in-up">
+        <span className="text-6xl block">🔮</span>
         <div>
-          <h2 className="text-2xl font-black text-white">Output Oracle Complete!</h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <h2 className="font-display text-2xl font-extrabold text-[#181C24]">Output Oracle Complete!</h2>
+          <p className="text-xs text-[#6A7385] mt-1">
             Answered {correctCount} of {questions.length} questions correctly!
           </p>
         </div>
 
-        <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 grid grid-cols-2 gap-4">
+        <div className="bg-[#FAF5EC] p-5 rounded-2xl border border-[#E6DAC6] grid grid-cols-2 gap-4">
           <div className="text-center">
-            <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">Total Score</p>
-            <p className="text-3xl font-black text-purple-400 mt-1">{score} pts</p>
+            <p className="text-xs text-[#6A7385] uppercase font-bold tracking-wider">Total Score</p>
+            <p className="font-display text-3xl font-extrabold text-[#2563EB] mt-1">{score} pts</p>
           </div>
           <div className="text-center">
-            <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">XP Earned</p>
-            <p className="text-3xl font-black text-amber-400 mt-1">+{Math.round(score * 1.5)} XP</p>
+            <p className="text-xs text-[#6A7385] uppercase font-bold tracking-wider">XP Earned</p>
+            <p className="font-display text-3xl font-extrabold text-[#D95B16] mt-1">+{Math.round(score * 1.5)} XP</p>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <button
-            onClick={onExit}
-            className="w-full py-3 bg-purple-500 hover:bg-purple-400 text-white font-extrabold text-sm rounded-xl transition shadow-lg shadow-purple-500/20 cursor-pointer"
-          >
-            ⬅️ Return to Arcade Hub
+          <button type="button" onClick={onExit} className="btn-primary w-full py-3 text-sm">
+            ← Return to Arcade Hub
           </button>
-          <button
-            onClick={restartWithNewQuestions}
-            className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl transition border border-slate-700 cursor-pointer"
-          >
+          <button type="button" onClick={restartWithNewQuestions} className="btn-secondary w-full py-3 text-sm">
             New Questions 🔄
           </button>
         </div>
@@ -1178,56 +1141,54 @@ function OutputOracleGame({ onExit, onSubmitScore }) {
   if (questions.length === 0) return null;
 
   return (
-    <div className="card p-6 border border-slate-800 space-y-6 animate-fade-in-up">
-      {/* Status Bar */}
-      <div className="flex justify-between items-center border-b border-slate-800 pb-4">
-        <div className="flex items-center gap-2">
-          <button onClick={onExit} className="text-xs text-slate-400 hover:text-white px-3 py-1.5 bg-slate-800 rounded-lg cursor-pointer transition">
+    <div className="card p-6 space-y-6 animate-fade-in-up">
+      <div className="flex flex-wrap justify-between items-center gap-3 border-b border-[#EFE5D5] pb-4">
+        <div className="flex items-center gap-2.5">
+          <button type="button" onClick={onExit} className="btn-secondary py-1.5 px-3 text-xs">
             ← Exit Game
           </button>
-          <span className="text-sm font-bold text-white">Question {qIdx + 1} of {questions.length}</span>
-          <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 text-purple-400">
+          <span className="text-sm font-bold text-[#181C24]">Question {qIdx + 1} of {questions.length}</span>
+          <span className="text-xs uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#EEF4FF] text-[#2563EB]">
             {currentQ.language.toUpperCase()}
           </span>
         </div>
 
         <div className="flex items-center gap-4">
-          <div className="text-sm font-mono font-bold text-amber-400">
-            ⏱️ {timeLeft}s Left
-          </div>
-          <div className="text-sm font-bold text-purple-400">
-            Score: {score}
-          </div>
+          <div className="text-sm font-mono font-bold text-[#D95B16]">⏱️ {timeLeft}s Left</div>
+          <div className="text-sm font-bold text-[#2563EB]">Score: {score}</div>
         </div>
       </div>
 
       <div>
-        <h3 className="text-lg font-bold text-white mb-2">What will this code print to standard output? 🖥️</h3>
-        <pre className="p-4 bg-slate-950 border border-slate-800 rounded-xl font-mono text-sm text-emerald-300 overflow-x-auto">
+        <h2 className="font-display text-lg font-extrabold text-[#181C24] mb-2">
+          What will this code print to standard output? 🖥️
+        </h2>
+        <pre className="p-4 bg-[#181C24] rounded-2xl font-mono text-sm text-emerald-300 overflow-x-auto">
           <code>{currentQ.code}</code>
         </pre>
       </div>
 
-      {/* Multiple Choice Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {(currentQ.shuffledOptions || currentQ.options).map((opt, i) => (
           <button
+            type="button"
             key={i}
             onClick={() => handleAnswer(opt)}
             disabled={Boolean(feedback)}
-            className="p-4 bg-slate-900/90 hover:bg-purple-500/20 border border-slate-800 hover:border-purple-500/50 rounded-xl text-left font-mono text-sm text-white transition cursor-pointer"
+            className="p-4 bg-[#FAF5EC] hover:bg-[#EEF4FF] border border-[#E6DAC6] hover:border-[#2563EB] rounded-2xl text-left font-mono text-sm text-[#181C24] font-semibold transition cursor-pointer"
           >
             {opt}
           </button>
         ))}
       </div>
 
-      {/* Answer Feedback Toast */}
       {feedback && (
-        <div className={`p-3.5 rounded-xl border animate-fade-in-up ${
-          feedback.isCorrect ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : 'bg-red-500/10 border-red-500/40 text-red-300'
-        }`}>
-          <p className="text-sm font-medium">{feedback.text}</p>
+        <div
+          className={`p-3.5 rounded-2xl border animate-fade-in-up ${
+            feedback.isCorrect ? 'bg-[#ECFDF3] border-[#15803D]/30 text-[#15803D]' : 'bg-red-50 border-red-200 text-red-700'
+          }`}
+        >
+          <p className="text-sm font-semibold">{feedback.text}</p>
         </div>
       )}
     </div>
@@ -1311,35 +1272,29 @@ function CodeAssemblerGame({ onExit, onSubmitScore }) {
 
   if (gameWon) {
     return (
-      <div className="card p-8 text-center max-w-lg mx-auto space-y-6 animate-fade-in-up border border-slate-800 shadow-2xl">
-        <span className="text-6xl block animate-bounce">🧩</span>
+      <div className="card p-8 text-center max-w-lg mx-auto space-y-6 animate-fade-in-up">
+        <span className="text-6xl block">🧩</span>
         <div>
-          <h2 className="text-2xl font-black text-white">Master Assembler!</h2>
-          <p className="text-slate-400 text-xs mt-1">You solved all algorithm rearrangement puzzles!</p>
+          <h2 className="font-display text-2xl font-extrabold text-[#181C24]">Master Assembler!</h2>
+          <p className="text-[#6A7385] text-xs mt-1">You solved all algorithm rearrangement puzzles!</p>
         </div>
 
-        <div className="bg-slate-950 p-5 rounded-2xl border border-slate-800 grid grid-cols-2 gap-4">
+        <div className="bg-[#FAF5EC] p-5 rounded-2xl border border-[#E6DAC6] grid grid-cols-2 gap-4">
           <div className="text-center">
-            <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">Final Score</p>
-            <p className="text-3xl font-black text-cyan-400 mt-1">{score} pts</p>
+            <p className="text-xs text-[#6A7385] uppercase font-bold tracking-wider">Final Score</p>
+            <p className="font-display text-3xl font-extrabold text-[#15803D] mt-1">{score} pts</p>
           </div>
           <div className="text-center">
-            <p className="text-xs text-slate-400 uppercase font-bold tracking-wider">XP Earned</p>
-            <p className="text-3xl font-black text-amber-400 mt-1">+{Math.round(score * 1.5)} XP</p>
+            <p className="text-xs text-[#6A7385] uppercase font-bold tracking-wider">XP Earned</p>
+            <p className="font-display text-3xl font-extrabold text-[#D95B16] mt-1">+{Math.round(score * 1.5)} XP</p>
           </div>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-3 pt-2">
-          <button
-            onClick={onExit}
-            className="w-full py-3 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm rounded-xl transition shadow-lg shadow-cyan-500/20 cursor-pointer"
-          >
-            ⬅️ Return to Arcade Hub
+          <button type="button" onClick={onExit} className="btn-primary w-full py-3 text-sm">
+            ← Return to Arcade Hub
           </button>
-          <button
-            onClick={restartWithNewPuzzles}
-            className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl transition border border-slate-700 cursor-pointer"
-          >
+          <button type="button" onClick={restartWithNewPuzzles} className="btn-secondary w-full py-3 text-sm">
             New Puzzles 🔄
           </button>
         </div>
@@ -1350,55 +1305,53 @@ function CodeAssemblerGame({ onExit, onSubmitScore }) {
   if (puzzles.length === 0) return null;
 
   return (
-    <div className="card p-6 border border-slate-800 space-y-6 animate-fade-in-up">
-      {/* Header */}
-      <div className="flex justify-between items-center border-b border-slate-800 pb-4">
-        <div className="flex items-center gap-2">
-          <button onClick={onExit} className="text-xs text-slate-400 hover:text-white px-3 py-1.5 bg-slate-800 rounded-lg cursor-pointer transition">
+    <div className="card p-6 space-y-6 animate-fade-in-up">
+      <div className="flex flex-wrap justify-between items-center gap-3 border-b border-[#EFE5D5] pb-4">
+        <div className="flex items-center gap-2.5">
+          <button type="button" onClick={onExit} className="btn-secondary py-1.5 px-3 text-xs">
             ← Exit Game
           </button>
-          <span className="text-sm font-bold text-white">Puzzle {puzzleIdx + 1} of {puzzles.length}</span>
-          <span className="text-xs uppercase font-semibold px-2 py-0.5 rounded bg-slate-800 text-cyan-400">
+          <span className="text-sm font-bold text-[#181C24]">Puzzle {puzzleIdx + 1} of {puzzles.length}</span>
+          <span className="text-xs uppercase font-bold px-2.5 py-0.5 rounded-full bg-[#ECFDF3] text-[#15803D]">
             {currentPuzzle.language.toUpperCase()}
           </span>
         </div>
 
-        <div className="text-sm font-bold text-cyan-400">
-          Score: {score}
-        </div>
+        <div className="text-sm font-bold text-[#15803D]">Score: {score}</div>
       </div>
 
       <div>
-        <h3 className="text-lg font-bold text-white mb-1">{currentPuzzle.title}</h3>
-        <p className="text-xs text-slate-400">{currentPuzzle.goal}</p>
+        <h2 className="font-display text-lg font-extrabold text-[#181C24] mb-1">{currentPuzzle.title}</h2>
+        <p className="text-xs text-[#6A7385]">{currentPuzzle.goal}</p>
       </div>
 
-      {/* Scrambled Blocks List */}
       <div className="space-y-2">
         {blocks.map((block, idx) => (
           <div
             key={block.id}
-            className="flex items-center justify-between p-3.5 bg-slate-950 border border-slate-800 rounded-xl font-mono text-sm text-slate-200 hover:border-slate-700 transition"
+            className="flex items-center justify-between p-3.5 bg-[#181C24] rounded-2xl font-mono text-sm text-slate-100"
           >
             <div className="flex items-center gap-3">
-              <span className="text-slate-600 text-xs w-4">{idx + 1}.</span>
-              <pre className="bg-transparent m-0 p-0 text-slate-100 font-mono">
+              <span className="text-slate-400 text-xs w-4">{idx + 1}.</span>
+              <pre className="bg-transparent m-0 p-0 text-emerald-300 font-mono">
                 <code>{block.text}</code>
               </pre>
             </div>
 
-            <div className="flex gap-1">
+            <div className="flex gap-1.5">
               <button
+                type="button"
                 disabled={idx === 0}
                 onClick={() => moveBlock(idx, -1)}
-                className="w-7 h-7 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 rounded text-xs flex items-center justify-center cursor-pointer"
+                className="w-7 h-7 bg-white/10 hover:bg-white/20 disabled:opacity-30 rounded-lg text-xs flex items-center justify-center cursor-pointer text-white"
               >
                 ▲
               </button>
               <button
+                type="button"
                 disabled={idx === blocks.length - 1}
                 onClick={() => moveBlock(idx, 1)}
-                className="w-7 h-7 bg-slate-800 hover:bg-slate-700 disabled:opacity-30 rounded text-xs flex items-center justify-center cursor-pointer"
+                className="w-7 h-7 bg-white/10 hover:bg-white/20 disabled:opacity-30 rounded-lg text-xs flex items-center justify-center cursor-pointer text-white"
               >
                 ▼
               </button>
@@ -1407,31 +1360,25 @@ function CodeAssemblerGame({ onExit, onSubmitScore }) {
         ))}
       </div>
 
-      {/* Verify & Action Buttons */}
       <div className="flex gap-3">
         {!feedback?.isCorrect ? (
-          <button
-            onClick={handleVerifyOrder}
-            className="px-6 py-2.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm rounded-xl transition cursor-pointer shadow-lg shadow-cyan-500/20"
-          >
-            Run & Check Sequence ⚙️
+          <button type="button" onClick={handleVerifyOrder} className="btn-primary px-6 py-2.5 text-sm">
+            Run &amp; Check Sequence ⚙️
           </button>
         ) : (
-          <button
-            onClick={handleNextPuzzle}
-            className="px-6 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm rounded-xl transition cursor-pointer shadow-lg shadow-emerald-500/20"
-          >
+          <button type="button" onClick={handleNextPuzzle} className="btn-primary px-6 py-2.5 text-sm">
             {puzzleIdx + 1 < puzzles.length ? 'Next Puzzle →' : 'Complete Challenge 🎉'}
           </button>
         )}
       </div>
 
-      {/* Feedback Alert */}
       {feedback && (
-        <div className={`p-3.5 rounded-xl border animate-fade-in-up ${
-          feedback.isCorrect ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300' : 'bg-red-500/10 border-red-500/40 text-red-300'
-        }`}>
-          <p className="text-sm font-medium">{feedback.text}</p>
+        <div
+          className={`p-3.5 rounded-2xl border animate-fade-in-up ${
+            feedback.isCorrect ? 'bg-[#ECFDF3] border-[#15803D]/30 text-[#15803D]' : 'bg-red-50 border-red-200 text-red-700'
+          }`}
+        >
+          <p className="text-sm font-semibold">{feedback.text}</p>
         </div>
       )}
     </div>

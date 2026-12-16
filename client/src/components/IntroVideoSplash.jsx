@@ -127,15 +127,8 @@ export default function IntroVideoSplash() {
     audioRef.current = new SciFiAudioEngine();
   }, []);
 
-  // Show intro whenever app opens in a session, with auto-play
+  // Keep intro available via manual event trigger so the official site loads immediately
   useEffect(() => {
-    // Has intro already played during this active browser session?
-    const sessionPlayed = sessionStorage.getItem('codepath_session_intro');
-    if (!sessionPlayed) {
-      setIsVisible(true);
-      sessionStorage.setItem('codepath_session_intro', 'true');
-    }
-
     const handleTriggerIntro = () => {
       setIsWarpingOut(false);
       setProgress(0);

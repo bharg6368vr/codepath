@@ -1,59 +1,210 @@
 @import "tailwindcss";
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
+  --cp-canvas: #FAF5EC;
+  --cp-canvas-alt: #F4EBDD;
+  --cp-surface: #FFFFFF;
+  --cp-surface-soft: #FBF7F0;
+  --cp-surface-warm: #F5EDE0;
+  --cp-border: #E6DAC6;
+  --cp-border-strong: #D4C3A8;
+  --cp-ink: #181C24;
+  --cp-ink-secondary: #4A5262;
+  --cp-ink-muted: #6A7385;
+  --cp-accent: #D95B16;
+  --cp-accent-bright: #F47C2C;
+  --cp-accent-hover: #C24D0E;
+  --cp-accent-soft: #FFF1E6;
+  --cp-blue: #2563EB;
+  --cp-blue-bright: #3B7AF5;
+  --cp-blue-soft: #EEF4FF;
+  --cp-success: #15803D;
+  --cp-success-soft: #ECFDF3;
+  --cp-shadow-card: 0 12px 32px -12px rgba(24, 28, 36, 0.08), 0 2px 6px -1px rgba(24, 28, 36, 0.04);
+  --cp-shadow-float: 0 20px 44px -16px rgba(217, 91, 22, 0.22), 0 6px 16px -4px rgba(24, 28, 36, 0.08);
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 
 body {
   margin: 0;
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  background-color: var(--color-slate-950);
+  font-family: var(--font-sans);
+  background-color: var(--cp-canvas);
+  color: var(--cp-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, .font-display {
+  font-family: var(--font-display);
+}
+
+code, pre, .font-mono {
+  font-family: var(--font-mono);
 }
 
 ::selection {
-  background-color: color-mix(in srgb, var(--color-emerald-500) 35%, transparent);
+  background-color: color-mix(in oklab, var(--cp-accent-bright) 28%, transparent);
+  color: var(--cp-ink);
 }
 
-/* Shared design-system primitives, used across pages for a consistent look */
+/* Native <dialog> modal scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  border: 1px solid var(--cp-border);
+  border-radius: 1.75rem;
+  background-color: var(--cp-surface);
+  color: var(--cp-ink);
+  box-shadow: 0 28px 60px -18px rgba(24, 28, 36, 0.24);
+}
+
+dialog::backdrop {
+  background-color: rgba(24, 28, 36, 0.45);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float,
+  .animate-glow,
+  .animate-wave,
+  .animate-fade-in-up {
+    animation: none !important;
+  }
+}
+
+/* Shared official design-system primitives */
 .btn-primary, .btn-secondary, .btn-ghost {
-  @apply inline-flex items-center justify-center gap-2 rounded-lg font-semibold px-5 py-2.5 text-sm
-    transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/60 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950;
+  @apply inline-flex items-center justify-center gap-2 rounded-full font-semibold px-5 py-2.5 text-sm
+    transition-all duration-150 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed
+    focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D95B16];
 }
-.btn-primary { @apply bg-emerald-500 text-slate-900 hover:bg-emerald-400; }
-.btn-secondary { @apply bg-slate-800 text-slate-100 border border-slate-700 hover:bg-slate-700; }
-.btn-ghost { @apply bg-transparent text-slate-300 hover:text-slate-100 hover:bg-slate-800; }
 
-.field-label { @apply block text-xs font-medium text-slate-400 mb-1.5; }
+.btn-primary {
+  background: linear-gradient(135deg, #EA661A 0%, #D4520D 100%);
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px -6px rgba(212, 82, 13, 0.45);
+}
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #DF5D12 0%, #BD4608 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -6px rgba(212, 82, 13, 0.5);
+}
+
+.btn-secondary {
+  background-color: var(--cp-surface);
+  color: var(--cp-ink);
+  border: 1.5px solid var(--cp-border-strong);
+  box-shadow: 0 2px 6px -2px rgba(24, 28, 36, 0.06);
+}
+.btn-secondary:hover:not(:disabled) {
+  background-color: var(--cp-surface-warm);
+  border-color: var(--cp-accent);
+  color: var(--cp-accent-hover);
+}
+
+.btn-ghost {
+  background-color: transparent;
+  color: var(--cp-ink-secondary);
+}
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--cp-surface-warm);
+  color: var(--cp-ink);
+}
+
+.field-label {
+  @apply block text-xs font-semibold mb-1.5;
+  color: var(--cp-ink-secondary);
+}
+
 .field-input {
-  @apply w-full bg-slate-900 border border-slate-700 rounded-lg px-3.5 py-2.5 text-slate-100 text-sm
-    placeholder:text-slate-500 transition-colors
-    focus:outline-none focus:border-emerald-400/60 focus:ring-2 focus:ring-emerald-400/20;
+  @apply w-full rounded-2xl px-4 py-2.5 text-sm transition-colors;
+  background-color: var(--cp-surface);
+  border: 1.5px solid var(--cp-border);
+  color: var(--cp-ink);
+}
+.field-input::placeholder {
+  color: var(--cp-ink-muted);
+}
+.field-input:focus {
+  outline: none;
+  border-color: var(--cp-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--cp-accent-bright) 20%, transparent);
 }
 
-.card { @apply border border-slate-800 bg-slate-900/60 rounded-xl; }
+.card {
+  background-color: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 1.5rem;
+  box-shadow: var(--cp-shadow-card);
+}
+
+.card-warm {
+  background-color: var(--cp-surface-warm);
+  border: 1px solid var(--cp-border);
+  border-radius: 1.5rem;
+}
+
+@supports (corner-shape: squircle) {
+  .card, .card-warm {
+    corner-shape: squircle;
+  }
+}
 
 .spinner {
   @apply inline-block h-4 w-4 rounded-full border-2 border-current border-t-transparent animate-spin;
 }
 
-.prose-content h1 { @apply text-3xl font-bold mt-6 mb-3; }
-.prose-content h2 { @apply text-2xl font-semibold mt-5 mb-2; }
-.prose-content h3 { @apply text-xl font-semibold mt-4 mb-2; }
+/* Lesson & documentation prose */
+.prose-content {
+  color: var(--cp-ink-secondary);
+}
+.prose-content h1 { @apply text-2xl sm:text-3xl font-extrabold mt-6 mb-3; color: var(--cp-ink); }
+.prose-content h2 { @apply text-xl sm:text-2xl font-bold mt-5 mb-2; color: var(--cp-ink); }
+.prose-content h3 { @apply text-lg font-bold mt-4 mb-2; color: var(--cp-ink); }
 .prose-content p { @apply my-3 leading-relaxed; }
-.prose-content ul { @apply list-disc pl-6 my-3 space-y-1; }
-.prose-content ol { @apply list-decimal pl-6 my-3 space-y-1; }
-.prose-content code { @apply bg-slate-800 text-emerald-300 rounded px-1.5 py-0.5 text-sm; }
-.prose-content pre { @apply bg-slate-900 text-slate-100 rounded-lg p-4 overflow-x-auto my-3; }
-.prose-content pre code { @apply bg-transparent p-0; }
-.prose-content strong { @apply font-semibold text-slate-100; }
+.prose-content ul { @apply list-disc pl-6 my-3 space-y-1.5; }
+.prose-content ol { @apply list-decimal pl-6 my-3 space-y-1.5; }
+.prose-content code {
+  background-color: var(--cp-surface-warm);
+  color: #B44508;
+  border: 1px solid var(--cp-border);
+  @apply rounded-md px-1.5 py-0.5 text-xs sm:text-sm font-medium;
+}
+.prose-content pre {
+  background-color: #181C24;
+  color: #F8FAFC;
+  @apply rounded-2xl p-4 overflow-x-auto my-4 shadow-sm;
+}
+.prose-content pre code {
+  @apply bg-transparent border-0 p-0 text-emerald-300;
+}
+.prose-content strong {
+  @apply font-semibold;
+  color: var(--cp-ink);
+}
+.prose-content table {
+  @apply w-full border-collapse my-4 text-sm;
+}
+.prose-content th, .prose-content td {
+  border: 1px solid var(--cp-border);
+  @apply px-3 py-2 text-left;
+}
+.prose-content th {
+  background-color: var(--cp-surface-warm);
+  color: var(--cp-ink);
+  @apply font-semibold;
+}
 
-/* Compact prose inside chat bubbles — the default prose-content sizing is
-   tuned for full-width course pages, not a narrow chat panel. */
+/* Compact prose inside chat bubbles */
 .prose-chat p { @apply my-1.5 text-sm leading-snug; }
 .prose-chat ul, .prose-chat ol { @apply my-1.5 pl-5 text-sm; }
 .prose-chat h1, .prose-chat h2, .prose-chat h3 { @apply text-sm font-semibold mt-2 mb-1; }
-.prose-chat pre { @apply my-2 p-2.5 text-xs; }
+.prose-chat pre { @apply my-2 p-2.5 text-xs rounded-xl; }
 .prose-chat code { @apply text-xs; }
 
 @keyframes wave-hand {
@@ -75,7 +226,7 @@ body {
 
 @keyframes float-slow {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+  50% { transform: translateY(-6px); }
 }
 
 .animate-float {
@@ -83,18 +234,18 @@ body {
 }
 
 @keyframes pulse-glow {
-  0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 0.8; transform: scale(1.08); }
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.75; transform: scale(1.06); }
 }
 
 .animate-glow {
-  animation: pulse-glow 3s ease-in-out infinite;
+  animation: pulse-glow 3.5s ease-in-out infinite;
 }
 
 @keyframes fade-in-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -103,5 +254,43 @@ body {
 }
 
 .animate-fade-in-up {
-  animation: fade-in-up 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fade-in-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (forced-colors: active) {
+  .card, .card-warm, .btn-primary, .btn-secondary, [aria-current="page"] {
+    border: 2px solid CanvasText !important;
+  }
+  [aria-current="page"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Print stylesheet for high-definition physical certificate printing */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 0;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  nav, header, footer, button, .no-print, [role="navigation"] {
+    display: none !important;
+  }
+  .print-certificate-card {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-width: 6px !important;
+    box-shadow: none !important;
+    z-index: 99999 !important;
+  }
 }

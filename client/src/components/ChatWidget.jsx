@@ -58,34 +58,56 @@ export default function ChatWidget() {
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpen((v) => !v)}
-        className="fixed bottom-5 right-5 z-40 h-14 w-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-900 shadow-lg shadow-emerald-500/30 flex items-center justify-center text-2xl transition-transform hover:scale-105"
+        className="no-print fixed bottom-5 right-5 z-40 h-14 px-5 rounded-full bg-gradient-to-br from-[#F58A2C] to-[#D4520D] text-white font-semibold text-sm shadow-xl shadow-[#D95B16]/30 flex items-center gap-2 transition-transform hover:scale-105 cursor-pointer"
         aria-label={open ? 'Close study buddy chat' : 'Ask the study buddy a question'}
       >
-        {open ? '✕' : '💬'}
+        <span className="text-lg" aria-hidden="true">{open ? '✕' : '💬'}</span>
+        <span className="hidden sm:inline">{open ? 'Close' : 'Study Buddy'}</span>
       </button>
 
       {open && (
-        <div className="fixed bottom-24 right-5 z-40 w-[min(380px,calc(100vw-2.5rem))] h-[min(560px,calc(100vh-8rem))] card bg-slate-900 shadow-2xl flex flex-col overflow-hidden">
-          <div className="px-4 py-3 border-b border-slate-800 bg-slate-950/60 shrink-0">
-            <p className="text-slate-100 font-semibold text-sm">Study Buddy</p>
-            <p className="text-slate-500 text-xs">
-              Ask about theory, code, or errors{languageId ? ` · ${LANGUAGE_LABELS[languageId]} context` : ''}
-            </p>
+        <div className="no-print fixed bottom-22 right-5 z-40 w-[min(390px,calc(100vw-2.5rem))] h-[min(560px,calc(100dvh-8rem))] card bg-white shadow-2xl flex flex-col overflow-hidden border border-[#E6DAC6]">
+          <div className="px-4 py-3.5 border-b border-[#E6DAC6] bg-gradient-to-r from-[#FFF1E6] to-[#FAF5EC] shrink-0 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <img
+                src={`${import.meta.env.BASE_URL}illustrations/avatar-mentor.jpg`}
+                alt=""
+                width="34"
+                height="34"
+                className="w-8.5 h-8.5 rounded-full object-cover border border-[#F47C2C]/40"
+              />
+              <div>
+                <p className="text-[#181C24] font-bold text-sm">CodePath Study Buddy</p>
+                <p className="text-[#6A7385] text-[11px]">
+                  Theory, code & debugging{languageId ? ` · ${LANGUAGE_LABELS[languageId]} context` : ''}
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="w-7 h-7 rounded-full hover:bg-[#E6DAC6]/50 text-[#4A5262] flex items-center justify-center text-xs cursor-pointer"
+              aria-label="Close chat"
+            >
+              ✕
+            </button>
           </div>
 
-          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
+          <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-3.5 space-y-3 bg-[#FAF5EC]/50">
             {messages.length === 0 && (
-              <p className="text-slate-500 text-sm">
-                Hi! Ask me anything about Python, Java, C++, or C — theory, your own code, or an error
-                message you're stuck on.
-              </p>
+              <div className="bg-white border border-[#E6DAC6] rounded-2xl p-3.5 text-sm text-[#4A5262] leading-relaxed">
+                Hi! Ask me anything about <strong>Python, Java, C++, or C</strong> — concepts, your own code, or an error message you're stuck on.
+              </div>
             )}
             {messages.map((m, i) => (
               <div key={i} className={m.role === 'user' ? 'text-right' : 'text-left'}>
                 <div
-                  className={`inline-block text-left rounded-lg px-3 py-2 max-w-[90%] text-sm ${
-                    m.role === 'user' ? 'bg-emerald-500/15 text-emerald-100' : 'bg-slate-800 text-slate-200'
+                  className={`inline-block text-left rounded-2xl px-3.5 py-2.5 max-w-[90%] text-sm ${
+                    m.role === 'user'
+                      ? 'bg-[#D95B16] text-white rounded-br-xs shadow-xs'
+                      : 'bg-white border border-[#E6DAC6] text-[#181C24] rounded-bl-xs shadow-xs'
                   }`}
                 >
                   {m.role === 'assistant' ? (
@@ -99,24 +121,24 @@ export default function ChatWidget() {
               </div>
             ))}
             {sending && (
-              <p className="text-slate-500 text-xs flex items-center gap-1.5">
-                <span className="spinner" />Thinking...
+              <p className="text-[#6A7385] text-xs flex items-center gap-1.5">
+                <span className="spinner text-[#D95B16]" />Thinking...
               </p>
             )}
           </div>
 
-          {error && <p role="alert" className="text-red-400 text-xs px-4 pb-1 shrink-0">{error}</p>}
+          {error && <p role="alert" className="text-red-600 text-xs px-4 pb-1.5 shrink-0">{error}</p>}
 
-          <div className="border-t border-slate-800 p-3 flex gap-2 shrink-0">
+          <div className="border-t border-[#E6DAC6] bg-white p-3 flex gap-2 shrink-0">
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKeyDown}
               placeholder="Ask a question..."
               rows={1}
-              className="field-input resize-none flex-1 text-sm"
+              className="field-input resize-none flex-1 text-sm py-2"
             />
-            <button onClick={send} disabled={sending || !input.trim()} className="btn-primary px-3 text-sm">
+            <button type="button" onClick={send} disabled={sending || !input.trim()} className="btn-primary px-4 py-2 text-xs">
               Send
             </button>
           </div>

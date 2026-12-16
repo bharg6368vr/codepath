@@ -106,7 +106,9 @@ function streamCertificatePdf(res, { learnerName, languageId, score, certificate
   const doc = new PDFDocument({ layout: 'landscape', size: 'A4', margin: 40 });
   if (typeof res.setHeader === 'function') {
     res.setHeader('Content-Type', 'application/pdf');
-    res.setHeader('Content-Disposition', `inline; filename="CodePath-Certificate-${certificateId}.pdf"`);
+    res.setHeader('Content-Disposition', `attachment; filename="CodePath-Certificate-${certificateId}.pdf"`);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
   }
   doc.pipe(res);
 

@@ -1,110 +1,146 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { LANGUAGE_VIDEO_COURSES, VIDEO_VOICE_MODES } from '../data/videoLessons';
+import React, { useState, useEffect } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { LANGUAGE_VIDEO_COURSES, VIDEO_VOICE_MODES } from '../data/videoLessons'
 
 export default function VideoHub() {
-  const [selectedLang, setSelectedLang] = useState('python');
-  const [activeModuleOrder, setActiveModuleOrder] = useState('1');
-  const [voiceMode, setVoiceMode] = useState('kannada');
+  const [searchParams, setSearchParams] = useSearchParams()
+  const urlLang = searchParams.get('lang')
+  const urlMod = searchParams.get('module')
+  const urlVoice = searchParams.get('voice')
 
-  const currentCourse = LANGUAGE_VIDEO_COURSES[selectedLang] || LANGUAGE_VIDEO_COURSES.python;
-  const currentSource = currentCourse.sources[voiceMode] || currentCourse.sources.kannada || currentCourse.sources.simple_friendly || Object.values(currentCourse.sources)[0];
-  const currentModuleVideo = currentSource.modules?.[activeModuleOrder] || currentSource.modules?.['1'] || {
-    videoId: currentSource.mainVideoId,
-    start: 0,
-    duration: '15 mins',
-    title: `${currentCourse.languageName} Overview`,
-    summary: currentCourse.overview
-  };
+  const [selectedLang, setSelectedLang] = useState(() => {
+    if (urlLang && LANGUAGE_VIDEO_COURSES[urlLang]) return urlLang
+    if (urlLang === 'c++') return 'cpp'
+    return 'python'
+  })
+  const [activeModuleOrder, setActiveModuleOrder] = useState(() => urlMod || '1')
+  const [voiceMode, setVoiceMode] = useState(() => urlVoice || 'kannada')
 
-  const embedUrl = `https://www.youtube.com/embed/${currentModuleVideo.videoId}?rel=0&modestbranding=1&enablejsapi=1`;
-  const directYoutubeUrl = `https://www.youtube.com/watch?v=${currentModuleVideo.videoId}`;
+  useEffect(() => {
+    const l = searchParams.get('lang')
+    const m = searchParams.get('module')
+    const v = searchParams.get('voice')
+    if (l) {
+      const normalized = l === 'c++' ? 'cpp' : l
+      if (LANGUAGE_VIDEO_COURSES[normalized]) setSelectedLang(normalized)
+    }
+    if (m) setActiveModuleOrder(m)
+    if (v) setVoiceMode(v)
+  }, [searchParams])
+
+  const handleSelectLang = (langKey) => {
+    setSelectedLang(langKey)
+    setActiveModuleOrder('1')
+    setSearchParams({ lang: langKey, module: '1', voice: voiceMode }, { replace: true })
+  }
+
+  const handleSelectModule = (modOrder) => {
+    setActiveModuleOrder(modOrder)
+    setSearchParams({ lang: selectedLang, module: modOrder, voice: voiceMode }, { replace: true })
+  }
+
+  const handleSelectVoice = (modeId) => {
+    setVoiceMode(modeId)
+    setSearchParams({ lang: selectedLang, module: activeModuleOrder, voice: modeId }, { replace: true })
+  }
+
+  const currentCourse = LANGUAGE_VIDEO_COURSES[selectedLang] || LANGUAGE_VIDEO_COURSES.python
+  const currentSource =
+    currentCourse.sources[voiceMode] ||
+    currentCourse.sources.kannada ||
+    currentCourse.sources.simple_friendly ||
+    Object.values(currentCourse.sources)[0]
+  const currentModuleVideo = currentSource.modules?.[activeModuleOrder] ||
+    currentSource.modules?.['1'] || {
+      videoId: currentSource.mainVideoId,
+      start: 0,
+      duration: '15 mins',
+      title: `${currentCourse.languageName} Overview`,
+      summary: currentCourse.overview,
+    }
+
+  const embedUrl = `https://www.youtube.com/embed/${currentModuleVideo.videoId}?rel=0&modestbranding=1&enablejsapi=1`
+  const directYoutubeUrl = `https://www.youtube.com/watch?v=${currentModuleVideo.videoId}`
 
   return (
-    <div className="max-w-6xl mx-auto px-6 py-10 animate-fade-in-up">
-      {/* Page Header */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+    <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6 animate-fade-in-up">
+      <div className="card p-6 sm:p-7 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="px-3 py-1 bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-bold uppercase rounded-full flex items-center gap-1.5">
-              <span>⚡</span>
-              <span>10–20 Min Microlessons Hub</span>
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <span className="px-3 py-1 bg-[#FFF1E6] border border-[#F47C2C]/35 text-[#B8470B] text-xs font-bold uppercase rounded-full">
+              ⚡ 10–20 Min Microlessons Hub
             </span>
-            <span className="px-3 py-1 bg-red-500/10 border border-red-500/30 text-red-400 text-xs font-bold uppercase rounded-full">
+            <span className="px-3 py-1 bg-[#FEF3C7] border border-[#D97706]/30 text-[#92400E] text-xs font-bold uppercase rounded-full">
               🟡🔴 ಕನ್ನಡ Included
             </span>
           </div>
-          <h1 className="text-3xl font-extrabold text-white">Visual Programming Microlessons</h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Bite-sized 10 to 20-minute lessons designed for maximum retention and zero burnout. Learn in Kannada or your preferred accent!
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#181C24]">
+            Visual Programming Microlessons
+          </h1>
+          <p className="text-[#4A5262] text-sm mt-1">
+            Bite-sized 10 to 20-minute chapters designed for clarity and zero burnout.
           </p>
         </div>
 
-        {/* Language Selection Tabs */}
-        <div className="flex flex-wrap items-center gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800 self-start md:self-auto">
+        <div className="flex flex-wrap items-center gap-1.5 bg-[#FAF5EC] p-1.5 rounded-2xl border border-[#E6DAC6] self-start md:self-auto">
           {Object.keys(LANGUAGE_VIDEO_COURSES).map((langKey) => {
-            const course = LANGUAGE_VIDEO_COURSES[langKey];
-            const isSelected = selectedLang === langKey;
+            const course = LANGUAGE_VIDEO_COURSES[langKey]
+            const isSelected = selectedLang === langKey
             return (
               <button
+                type="button"
                 key={langKey}
-                onClick={() => {
-                  setSelectedLang(langKey);
-                  setActiveModuleOrder('1');
-                }}
-                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 cursor-pointer ${
-                  isSelected
-                    ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                onClick={() => handleSelectLang(langKey)}
+                className={`px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 cursor-pointer ${
+                  isSelected ? 'bg-[#D95B16] text-white shadow-xs' : 'text-[#4A5262] hover:text-[#181C24]'
                 }`}
               >
                 <span>{course.icon}</span>
                 <span>{course.languageName}</span>
               </button>
-            );
+            )
           })}
         </div>
       </div>
 
-      {/* Microlesson Banner */}
-      <div className="bg-gradient-to-r from-amber-500/10 via-emerald-500/10 to-blue-500/10 border border-amber-500/20 rounded-2xl p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+      <div className="card-warm p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs">
         <div className="flex items-center gap-3">
-          <span className="text-2xl">🎯</span>
-          <div>
-            <span className="font-bold text-amber-300">Why Microlessons? </span>
-            <span className="text-slate-300">
-              Long 1+ hour videos cause mental fatigue. Our 10–20 minute focused chapters help you grasp one core concept, practice it immediately, and retain it permanently.
-            </span>
+          <span className="text-2xl" aria-hidden="true">🎯</span>
+          <div className="text-[#4A5262]">
+            <strong className="text-[#B8470B]">Why Microlessons? </strong>
+            Focused 10–20 minute chapters help you grasp one core concept, practice it immediately, and retain it permanently.
           </div>
         </div>
-        <span className="shrink-0 bg-amber-500/20 text-amber-300 px-3 py-1 rounded-xl font-bold border border-amber-500/30">
+        <span className="shrink-0 bg-white text-[#B8470B] px-3 py-1 rounded-full font-bold border border-[#E6DAC6]">
           ⏱️ 10–20 Mins Only
         </span>
       </div>
 
-      {/* Accent & Style Preference Bar */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-2 text-xs text-slate-300 font-medium">
-          <span>🎙️</span>
-          <span>Choose Explainer Language & Style:</span>
+      <div className="card p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-center gap-2 text-xs text-[#181C24] font-semibold">
+          <span aria-hidden="true">🎙️</span>
+          <span>Choose Explainer Language &amp; Style:</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {VIDEO_VOICE_MODES.map((mode) => (
             <button
+              type="button"
               key={mode.id}
-              onClick={() => setVoiceMode(mode.id)}
-              className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+              onClick={() => handleSelectVoice(mode.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
                 voiceMode === mode.id
-                  ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                  : 'bg-slate-950 text-slate-400 hover:text-white border border-slate-800'
+                  ? 'bg-[#2563EB] text-white shadow-xs'
+                  : 'bg-[#FAF5EC] text-[#4A5262] hover:text-[#181C24] border border-[#E6DAC6]'
               }`}
             >
               <span>{mode.label}</span>
               {mode.badge && (
-                <span className={`text-[10px] px-1.5 py-0.2 rounded font-semibold ${
-                  voiceMode === mode.id ? 'bg-slate-950/40 text-slate-950' : 'bg-slate-800 text-slate-400'
-                }`}>
+                <span
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-semibold ${
+                    voiceMode === mode.id ? 'bg-white/20 text-white' : 'bg-white text-[#6A7385]'
+                  }`}
+                >
                   {mode.badge}
                 </span>
               )}
@@ -113,162 +149,131 @@ export default function VideoHub() {
         </div>
       </div>
 
-      {/* Main Grid: Video Player + Chapter Playlist */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-8 items-start">
-        {/* Left: HD Video Player & Lesson Details */}
-        <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden shadow-2xl">
-            {/* Player Title Bar */}
-            <div className="bg-slate-950 px-6 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-              <div>
-                <h2 className="text-base font-bold text-white flex items-center gap-2">
-                  <span>{currentCourse.icon}</span>
-                  <span>{currentCourse.languageName}: {currentModuleVideo.title}</span>
-                </h2>
-                <p className="text-xs text-slate-400 mt-0.5">Instructor / Channel: <span className="text-emerald-400 font-semibold">{currentSource.instructor}</span></p>
-              </div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-amber-300 bg-amber-500/15 border border-amber-500/30 px-3 py-1 rounded-full flex items-center gap-1">
-                  ⚡ {currentModuleVideo.duration || '16 mins'} Dedicated Video
-                </span>
-                {currentModuleVideo.start > 0 ? (
-                  <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-                    ⏱️ Starts at {Math.floor(currentModuleVideo.start / 60)}:{(currentModuleVideo.start % 60).toString().padStart(2, '0')}
-                  </span>
-                ) : (
-                  <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
-                    🎬 Standalone Lesson
-                  </span>
-                )}
-                <a
-                  href={directYoutubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-semibold text-red-400 hover:text-white bg-red-500/10 hover:bg-red-600 border border-red-500/30 px-3 py-1 rounded-full flex items-center gap-1.5 transition cursor-pointer"
-                  title="Open video directly on YouTube"
-                >
-                  <span>▶️</span>
-                  <span>Open on YouTube ↗</span>
-                </a>
-              </div>
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-6 items-start">
+        <div className="card overflow-hidden">
+          <div className="bg-[#FAF5EC] px-6 py-4 border-b border-[#E6DAC6] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-extrabold text-[#181C24] flex items-center gap-2">
+                <span>{currentCourse.icon}</span>
+                <span>{currentCourse.languageName}: {currentModuleVideo.title}</span>
+              </h2>
+              <p className="text-xs text-[#6A7385] mt-0.5">
+                Instructor / Channel: <span className="text-[#D95B16] font-semibold">{currentSource.instructor}</span>
+              </p>
             </div>
-
-            {/* Kannada Mode Callout Banner */}
-            {voiceMode === 'kannada' && (
-              <div className="bg-gradient-to-r from-amber-500/15 via-red-500/10 to-amber-500/15 border-b border-amber-500/30 px-6 py-2.5 flex items-center justify-between text-xs text-amber-200">
-                <div className="flex items-center gap-2">
-                  <span>🟡🔴</span>
-                  <span className="font-semibold">ಕನ್ನಡದಲ್ಲಿ ಕಲಿಯಿರಿ • 15–20 ನಿಮಿಷಗಳ ಪ್ರತ್ಯೇಕ ಮೈಕ್ರೋಲೆಸನ್ (Kannada Dedicated Video Track)</span>
-                </div>
-                <span className="hidden sm:inline-block text-[11px] bg-amber-500/20 text-amber-300 px-2.5 py-0.5 rounded-full border border-amber-500/30 font-bold">
-                  MicroDegree & Kaliyona
-                </span>
-              </div>
-            )}
-
-            {/* 16:9 Responsive Embed */}
-            <div className="relative w-full pb-[56.25%] bg-black">
-              <iframe
-                key={`${selectedLang}-${activeModuleOrder}-${voiceMode}-${currentModuleVideo.videoId}`}
-                src={embedUrl}
-                title={currentModuleVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                className="absolute top-0 left-0 w-full h-full border-0"
-              />
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-bold text-[#B45309] bg-[#FEF3C7] border border-[#D97706]/30 px-3 py-1 rounded-full">
+                ⚡ {currentModuleVideo.duration || '16 mins'}
+              </span>
+              <a
+                href={directYoutubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-xs font-bold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 px-3 py-1 rounded-full transition"
+              >
+                ▶️ Open on YouTube ↗
+              </a>
             </div>
+          </div>
 
-            {/* Key Takeaways */}
-            <div className="p-6 bg-slate-900/90 border-t border-slate-800 space-y-3">
-              <h3 className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
-                <span>💡</span>
-                <span>Visual Concept Summary</span>
-              </h3>
-              <p className="text-sm text-slate-200 leading-relaxed">{currentModuleVideo.summary}</p>
+          {voiceMode === 'kannada' && (
+            <div className="bg-[#FEF3C7]/60 border-b border-[#D97706]/25 px-6 py-2.5 flex items-center justify-between text-xs text-[#92400E] font-semibold">
+              <span>🟡🔴 ಕನ್ನಡದಲ್ಲಿ ಕಲಿಯಿರಿ • 15–20 ನಿಮಿಷಗಳ ಪ್ರತ್ಯೇಕ ಮೈಕ್ರೋಲೆಸನ್ ({currentCourse.languageName} Kannada Track)</span>
+            </div>
+          )}
 
-              <div className="flex flex-wrap items-center gap-3 pt-3">
-                <a
-                  href={directYoutubeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="bg-red-600 hover:bg-red-500 text-white py-2 px-4 rounded-xl text-xs font-bold flex items-center gap-2 transition shadow-lg shadow-red-600/20"
-                >
-                  <span>▶️ Watch on YouTube.com ↗</span>
-                </a>
-                <Link
-                  to={`/course/${selectedLang}`}
-                  className="btn-primary py-2 px-4 text-xs font-bold flex items-center gap-2"
-                >
-                  <span>💻 Practice in Interactive Course →</span>
-                </Link>
-                <Link
-                  to={`/quiz/${selectedLang}`}
-                  className="btn-secondary py-2 px-4 text-xs font-bold flex items-center gap-2"
-                >
-                  <span>📝 Test Yourself in Quiz</span>
-                </Link>
-              </div>
+          <div className="relative w-full pb-[56.25%] bg-black">
+            <iframe
+              key={`${selectedLang}-${activeModuleOrder}-${voiceMode}-${currentModuleVideo.videoId}`}
+              src={embedUrl}
+              title={currentModuleVideo.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              className="absolute top-0 left-0 w-full h-full border-0"
+            />
+          </div>
+
+          <div className="p-6 bg-white border-t border-[#E6DAC6] space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#D95B16]">
+              💡 Visual Concept Summary
+            </h3>
+            <p className="text-sm text-[#181C24] leading-relaxed">{currentModuleVideo.summary}</p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <a
+                href={directYoutubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-4 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition"
+              >
+                ▶️ Watch on YouTube ↗
+              </a>
+              <Link to={`/course/${selectedLang}`} className="btn-primary py-2 px-5 text-xs">
+                Practice in Course →
+              </Link>
+              <Link to={`/quiz/${selectedLang}`} className="btn-secondary py-2 px-5 text-xs">
+                Test Yourself in Quiz
+              </Link>
             </div>
           </div>
         </div>
 
-        {/* Right: Module Chapters / Playlist */}
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-xl space-y-4">
-          <div className="border-b border-slate-800 pb-3">
-            <h3 className="text-sm font-bold text-white flex items-center justify-between">
-              <span className="flex items-center gap-2">
-                <span>📚</span>
-                <span>{currentCourse.languageName} Microlessons</span>
-              </span>
-              <span className="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full font-bold border border-amber-500/30">
+        <aside className="card p-5 space-y-4">
+          <div className="border-b border-[#EFE5D5] pb-3">
+            <h3 className="font-display text-sm font-extrabold text-[#181C24] flex items-center justify-between">
+              <span>📚 {currentCourse.languageName} Chapters</span>
+              <span className="text-xs bg-[#FFF1E6] text-[#B8470B] px-2.5 py-0.5 rounded-full font-bold">
                 10 Lessons
               </span>
             </h3>
-            <p className="text-xs text-slate-400 mt-1">Every topic has its own unique 15–20 min video. Click any topic to switch videos!</p>
+            <p className="text-xs text-[#6A7385] mt-1">Click any topic to switch chapters.</p>
           </div>
 
           <div className="space-y-2 max-h-[540px] overflow-y-auto pr-1">
             {Object.entries(currentSource.modules || {}).map(([orderKey, mod]) => {
-              const isActive = activeModuleOrder === orderKey;
-              const mins = Math.floor(mod.start / 60);
-              const secs = (mod.start % 60).toString().padStart(2, '0');
+              const isActive = activeModuleOrder === orderKey
+              const mins = Math.floor(mod.start / 60)
+              const secs = (mod.start % 60).toString().padStart(2, '0')
 
               return (
                 <button
+                  type="button"
                   key={orderKey}
-                  onClick={() => setActiveModuleOrder(orderKey)}
+                  onClick={() => handleSelectModule(orderKey)}
                   className={`w-full text-left p-3.5 rounded-2xl transition flex items-start justify-between gap-3 cursor-pointer border ${
                     isActive
-                      ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300 shadow-md shadow-emerald-500/10'
-                      : 'bg-slate-950/40 border-slate-800/80 text-slate-300 hover:bg-slate-800/60 hover:border-slate-700'
+                      ? 'bg-[#FFF1E6] border-[#F47C2C] text-[#181C24]'
+                      : 'bg-[#FAF5EC]/60 border-[#E6DAC6] text-[#4A5262] hover:bg-[#FAF5EC]'
                   }`}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <span className={`text-xs font-bold px-2 py-0.5 rounded-md ${
-                        isActive ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-400'
-                      }`}>
+                      <span
+                        className={`text-xs font-bold px-2 py-0.5 rounded-md ${
+                          isActive ? 'bg-[#D95B16] text-white' : 'bg-white border border-[#E6DAC6] text-[#4A5262]'
+                        }`}
+                      >
                         #{orderKey}
                       </span>
-                      <p className="text-xs font-bold leading-tight">{mod.title}</p>
+                      <p className="text-xs font-bold text-[#181C24] leading-tight">{mod.title}</p>
                     </div>
-                    <p className="text-[11px] text-slate-400 line-clamp-1">{mod.summary}</p>
+                    <p className="text-[11px] text-[#6A7385] line-clamp-1">{mod.summary}</p>
                   </div>
 
                   <div className="flex flex-col items-end gap-1 shrink-0">
-                    <span className="text-[10px] font-bold text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2 py-0.5 rounded-md">
-                      ⚡ {mod.duration || '16 mins'}
+                    <span className="text-[10px] font-bold text-[#B45309] bg-[#FEF3C7] px-2 py-0.5 rounded-full">
+                      {mod.duration || '16 mins'}
                     </span>
-                    <span className="text-[10px] font-mono text-slate-400">
-                      {mod.start > 0 ? `⏱️ ${mins}:${secs}` : '🎬 Video Lesson'}
+                    <span className="text-[10px] font-mono text-[#6A7385]">
+                      {mod.start > 0 ? `${mins}:${secs}` : 'Video'}
                     </span>
                   </div>
                 </button>
-              );
+              )
             })}
           </div>
-        </div>
+        </aside>
       </div>
     </div>
-  );
+  )
 }

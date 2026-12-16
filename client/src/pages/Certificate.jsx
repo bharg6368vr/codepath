@@ -8,22 +8,22 @@ const TRACK_DETAILS = {
   python: {
     title: 'Python Systems & Software Engineering',
     desc: 'Demonstrated mastery across core syntax paradigms, object-oriented architecture, data structures, algorithms, and runtime memory optimization.',
-    badge: '🐍 Python Specialist'
+    badge: '🐍 Python Specialist',
   },
   java: {
     title: 'Java Enterprise & Object-Oriented Architecture',
     desc: 'Demonstrated mastery in typed OOP design patterns, collections framework, multi-threading basics, JVM architecture, and modular development.',
-    badge: '☕ Java Specialist'
+    badge: '☕ Java Specialist',
   },
   cpp: {
     title: 'C++ High Performance & Systems Programming',
     desc: 'Demonstrated mastery in memory management, pointer arithmetic, Standard Template Library (STL), templates, and RAII systems architecture.',
-    badge: '⚙️ C++ Specialist'
+    badge: '⚙️ C++ Specialist',
   },
   c: {
     title: 'C Low-Level Programming & Memory Architecture',
     desc: 'Demonstrated mastery in low-level byte manipulation, dynamic memory allocation (malloc/free), stack/heap models, structs, and pointer dereferencing.',
-    badge: '🔧 C Specialist'
+    badge: '🔧 C Specialist',
   },
 }
 
@@ -33,8 +33,41 @@ export default function Certificate() {
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
   const [copied, setCopied] = useState(false)
-  const [viewMode, setViewMode] = useState('diploma') // 'diploma' | 'pdf'
+  const [downloading, setDownloading] = useState(false)
+  const [viewMode, setViewMode] = useState('diploma')
   const certRef = useRef(null)
+
+  const handleDownloadPdf = async (e) => {
+    if (e) e.preventDefault()
+    if (downloading || !cert) return
+    setDownloading(true)
+    try {
+      const q = new URLSearchParams({
+        name: cert.learnerName || cert.userName || 'Graduate',
+        score: String(cert.score || 90),
+        languageId: languageId || 'python',
+      })
+      const downloadEndpoint = `/api/certificate/${cert.certificateId}/download?${q.toString()}`
+      const response = await fetch(downloadEndpoint)
+      if (!response.ok) throw new Error('PDF stream request failed')
+      const blob = await response.blob()
+      const blobUrl = window.URL.createObjectURL(blob)
+      const link = document.createElement('a')
+      link.href = blobUrl
+      link.download = `CodePath-Certificate-${cert.certificateId}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(blobUrl)
+    } catch (err) {
+      console.warn('Direct blob download error, falling back to direct navigation', err)
+      window.location.href = `/api/certificate/${cert.certificateId}/download`
+    } finally {
+      setDownloading(false)
+    }
+  }
+
+  const handlePrint = () => window.print()
 
   useEffect(() => {
     let ignore = false
@@ -68,6 +101,7 @@ export default function Certificate() {
               const localUser = JSON.parse(localStorage.getItem('codepath_user') || '{}')
               const fallbackCert = {
                 certificateId: parsed.id || `CP-${languageId.toUpperCase()}-${Date.now().toString(36).toUpperCase()}`,
+                learnerName: localUser.name || 'Graduate',
                 userName: localUser.name || 'Graduate',
                 languageId,
                 score: parsed.score || 88,
@@ -98,23 +132,21 @@ export default function Certificate() {
     } catch (_) {}
   }
 
-  const handlePrint = () => {
-    window.print()
-  }
-
   if (loading) return <PageLoader label="Generating your official credential..." />
 
   if (error) {
     return (
-      <div className="max-w-md mx-auto px-6 py-24 text-center">
-        <div className="w-16 h-16 rounded-3xl bg-red-500/10 border border-red-500/30 flex items-center justify-center text-3xl mx-auto mb-4">
-          ⚠️
+      <div className="max-w-md mx-auto px-6 py-20 text-center">
+        <div className="card p-8 space-y-4">
+          <div className="w-16 h-16 rounded-3xl bg-red-50 border border-red-200 flex items-center justify-center text-3xl mx-auto">
+            ⚠️
+          </div>
+          <h1 className="font-display text-xl font-extrabold text-[#181C24]">Certificate Not Yet Available</h1>
+          <p className="text-[#4A5262] text-sm leading-relaxed">{error}</p>
+          <Link to={`/quiz/${languageId}`} className="btn-primary px-6 py-2.5 text-sm">
+            Take the Certification Quiz →
+          </Link>
         </div>
-        <h2 className="text-xl font-bold text-white mb-2">Certificate Not Yet Available</h2>
-        <p className="text-slate-400 text-sm mb-6 leading-relaxed">{error}</p>
-        <Link to={`/quiz/${languageId}`} className="btn-primary px-6 py-2.5 text-sm font-bold">
-          Take the Certification Quiz →
-        </Link>
       </div>
     )
   }
@@ -122,7 +154,7 @@ export default function Certificate() {
   const track = TRACK_DETAILS[languageId] || {
     title: `${languageId.toUpperCase()} Software Engineering`,
     desc: 'Completed all core technical modules and passed the comprehensive examination.',
-    badge: '💻 Software Specialist'
+    badge: '💻 Software Specialist',
   }
 
   const formattedDate = cert?.issuedAt
@@ -133,77 +165,61 @@ export default function Certificate() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8 animate-fade-in-up">
-      {/* Top Banner & Action Controls */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 border-b border-slate-800 pb-6">
+      <div className="no-print card p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="text-xs bg-amber-500/10 text-amber-400 border border-amber-500/30 px-3 py-0.5 rounded-full font-bold uppercase tracking-wider">
-              ✦ Officially Verified Credential ✦
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+          <span className="inline-block text-[11px] bg-[#FEF3C7] text-[#B45309] border border-[#D97706]/30 px-3 py-0.5 rounded-full font-bold uppercase tracking-wider mb-1.5">
+            ✦ Officially Verified Credential
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#181C24]">
             Professional Certificate of Mastery
           </h1>
-          <p className="text-slate-400 text-sm mt-1">
-            Issued to <strong className="text-slate-200">{cert.learnerName}</strong> with an examination score of <strong className="text-emerald-400">{cert.score}%</strong>.
+          <p className="text-[#4A5262] text-sm mt-1">
+            Issued to <strong className="text-[#181C24]">{cert.learnerName || cert.userName || 'Graduate'}</strong> with a verified score of{' '}
+            <strong className="text-[#15803D]">{cert.score}%</strong>.
           </p>
         </div>
 
-        {/* View mode switcher */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
+        <div className="flex items-center gap-1.5 bg-[#FAF5EC] p-1.5 rounded-full border border-[#E6DAC6] self-start md:self-auto">
           <button
+            type="button"
             onClick={() => setViewMode('diploma')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              viewMode === 'diploma'
-                ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
+            className={`px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+              viewMode === 'diploma' ? 'bg-[#D95B16] text-white shadow-xs' : 'text-[#4A5262] hover:text-[#181C24]'
             }`}
           >
-            Digital Diploma View
+            Digital Diploma
           </button>
           <button
+            type="button"
             onClick={() => setViewMode('pdf')}
-            className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-              viewMode === 'pdf'
-                ? 'bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20'
-                : 'bg-slate-900 text-slate-400 border border-slate-800 hover:text-white'
+            className={`px-4 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+              viewMode === 'pdf' ? 'bg-[#D95B16] text-white shadow-xs' : 'text-[#4A5262] hover:text-[#181C24]'
             }`}
           >
-            PDF Document View
+            PDF Document
           </button>
         </div>
       </div>
 
-      {/* --- MODE 1: LUXURY DIPLOMA CARD VIEW --- */}
       {viewMode === 'diploma' ? (
         <div
           ref={certRef}
-          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#fcfbf7] via-[#f7f4ea] to-[#f2ede0] text-slate-900 shadow-2xl p-6 sm:p-12 border-8 border-[#b45309] transition-all"
+          className="print-certificate-card relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#fcfbf7] via-[#f7f4ea] to-[#f2ede0] text-slate-900 shadow-xl p-6 sm:p-12 border-8 border-[#b45309]"
         >
-          {/* Inner Navy & Gold Inset Frame */}
-          <div className="border-2 border-[#0f172a] rounded-2xl p-6 sm:p-10 relative bg-[#fdfcf9]/80 backdrop-blur-sm shadow-inner">
+          <div className="border-2 border-[#0f172a] rounded-2xl p-6 sm:p-10 relative bg-[#fdfcf9]/90 shadow-inner">
             <div className="absolute inset-1.5 border border-[#d97706]/60 rounded-xl pointer-events-none" />
-
-            {/* Corner Rosettes */}
-            <div className="absolute top-3 left-3 w-5 h-5 border-t-2 border-l-2 border-[#b45309]" />
-            <div className="absolute top-3 right-3 w-5 h-5 border-t-2 border-r-2 border-[#b45309]" />
-            <div className="absolute bottom-3 left-3 w-5 h-5 border-b-2 border-l-2 border-[#b45309]" />
-            <div className="absolute bottom-3 right-3 w-5 h-5 border-b-2 border-r-2 border-[#b45309]" />
-
-            {/* Institution Header */}
             <div className="text-center space-y-1">
-              <div className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.25em] text-[#b45309] uppercase font-sans">
-                <span>✦ CODEPATH ACADEMY OF COMPUTER SCIENCE ✦</span>
+              <div className="text-xs font-bold tracking-[0.25em] text-[#b45309] uppercase">
+                ✦ CODEPATH ACADEMY OF COMPUTER SCIENCE ✦
               </div>
-              <p className="text-[10px] sm:text-xs tracking-widest text-slate-500 uppercase font-sans">
-                Official Global Technical Accreditation & Curriculum Board
+              <p className="text-[10px] sm:text-xs tracking-widest text-slate-500 uppercase">
+                Official Global Technical Accreditation &amp; Curriculum Board
               </p>
             </div>
 
-            {/* Main Certificate Title */}
             <div className="text-center my-6">
               <h2 className="text-2xl sm:text-4xl font-black text-[#0f172a] font-serif tracking-tight">
-                Certificate of Achievement & Mastery
+                Certificate of Achievement &amp; Mastery
               </h2>
               <div className="flex items-center justify-center gap-3 mt-3">
                 <div className="h-px w-24 bg-[#b45309]" />
@@ -212,34 +228,30 @@ export default function Certificate() {
               </div>
             </div>
 
-            {/* Recipient Details */}
             <div className="text-center space-y-2">
-              <p className="text-xs sm:text-sm font-sans tracking-widest text-slate-500 uppercase font-medium">
+              <p className="text-xs sm:text-sm tracking-widest text-slate-500 uppercase font-medium">
                 THIS OFFICIAL CREDENTIAL IS PROUDLY CONFERRED UPON
               </p>
-              <h3 className="text-3xl sm:text-5xl font-black text-[#0f172a] font-serif tracking-normal py-1 border-b-2 border-[#b45309]/50 inline-block px-8">
-                {cert.learnerName}
+              <h3 className="text-3xl sm:text-5xl font-black text-[#0f172a] font-serif py-1 border-b-2 border-[#b45309]/50 inline-block px-8">
+                {cert.learnerName || cert.userName || 'Graduate'}
               </h3>
             </div>
 
-            {/* Curriculum Description */}
             <div className="text-center max-w-2xl mx-auto my-6 space-y-2">
-              <p className="text-xs sm:text-sm text-slate-600 font-sans">
+              <p className="text-xs sm:text-sm text-slate-600">
                 for demonstrating outstanding theoretical comprehension and practical mastery in
               </p>
               <h4 className="text-lg sm:text-2xl font-black text-[#b45309] font-serif uppercase tracking-wide">
                 {track.title}
               </h4>
-              <p className="text-xs text-slate-500 leading-relaxed max-w-xl mx-auto pt-1 font-sans">
-                {track.desc} Evaluated under rigorous examination standards with a verified score of <strong className="text-emerald-700 font-bold">{cert.score}%</strong>.
+              <p className="text-xs text-slate-500 leading-relaxed max-w-xl mx-auto pt-1">
+                {track.desc} Evaluated with a verified score of <strong className="text-emerald-700 font-bold">{cert.score}%</strong>.
               </p>
             </div>
 
-            {/* Signatures & Seal Section */}
             <div className="grid grid-cols-1 sm:grid-cols-3 items-center gap-6 mt-10 pt-6 border-t border-slate-300">
-              {/* Left Signature */}
               <div className="text-center">
-                <div className="h-9 flex items-center justify-center text-lg italic font-serif text-slate-800 font-bold -mb-1 select-none">
+                <div className="h-9 flex items-center justify-center text-lg italic font-serif text-slate-800 font-bold -mb-1">
                   Dr. Arthur Vance
                 </div>
                 <div className="h-px w-40 mx-auto bg-slate-400" />
@@ -247,23 +259,18 @@ export default function Certificate() {
                 <p className="text-[10px] text-slate-500">Director of Academic Affairs</p>
               </div>
 
-              {/* Center Embossed Medallion Seal */}
               <div className="flex flex-col items-center justify-center">
                 <div className="relative w-20 h-20 rounded-full bg-gradient-to-tr from-[#f59e0b] via-[#fbbf24] to-[#d97706] p-1 shadow-xl flex items-center justify-center border-2 border-[#78350f]">
                   <div className="w-full h-full rounded-full border-2 border-dashed border-[#78350f] flex flex-col items-center justify-center bg-[#fef3c7] text-[#78350f]">
                     <span className="text-xl">★</span>
-                    <span className="text-[8px] font-black uppercase tracking-tighter">OFFICIAL SEAL</span>
+                    <span className="text-[8px] font-black uppercase">OFFICIAL SEAL</span>
                     <span className="text-[7px] font-bold">VERIFIED</span>
                   </div>
-                  {/* Decorative Ribbons */}
-                  <div className="absolute -bottom-3 -left-1 w-4 h-7 bg-[#b45309] [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)] shadow-md" />
-                  <div className="absolute -bottom-3 -right-1 w-4 h-7 bg-[#92400e] [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)] shadow-md" />
                 </div>
               </div>
 
-              {/* Right Signature */}
               <div className="text-center">
-                <div className="h-9 flex items-center justify-center text-lg italic font-serif text-slate-800 font-bold -mb-1 select-none">
+                <div className="h-9 flex items-center justify-center text-lg italic font-serif text-slate-800 font-bold -mb-1">
                   Elena Rostova
                 </div>
                 <div className="h-px w-40 mx-auto bg-slate-400" />
@@ -272,7 +279,6 @@ export default function Certificate() {
               </div>
             </div>
 
-            {/* Bottom Security Credentials Bar */}
             <div className="mt-8 pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 font-mono gap-2">
               <div>
                 <span>ISSUED: </span>
@@ -282,92 +288,61 @@ export default function Certificate() {
                 <span>CREDENTIAL ID: </span>
                 <strong className="text-[#b45309] font-bold">{cert.certificateId}</strong>
               </div>
-              <div className="flex items-center gap-1.5 text-emerald-700 font-bold">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>CRYPTOGRAPHICALLY SECURED</span>
-              </div>
+              <div className="text-emerald-700 font-bold">● VERIFIED CREDENTIAL</div>
             </div>
           </div>
         </div>
       ) : (
-        /* --- MODE 2: HIGH DEFINITION PDF DOCUMENT VIEWER --- */
-        <div className="card overflow-hidden shadow-2xl border border-slate-800 rounded-3xl">
-          <div className="bg-slate-950 px-6 py-3 border-b border-slate-800 flex items-center justify-between">
-            <span className="text-xs text-slate-400 font-mono">
-              Official Document Preview: CodePath-Certificate-{cert.certificateId}.pdf
+        <div className="card overflow-hidden">
+          <div className="bg-[#FAF5EC] px-6 py-3 border-b border-[#E6DAC6] flex items-center justify-between">
+            <span className="text-xs text-[#4A5262] font-mono">
+              Official Document: CodePath-Certificate-{cert.certificateId}.pdf
             </span>
-            <a
-              href={pdfUrl}
-              download={`CodePath-Certificate-${cert.certificateId}.pdf`}
-              className="text-xs text-emerald-400 hover:text-emerald-300 font-bold flex items-center gap-1"
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              disabled={downloading}
+              className="text-xs text-[#D95B16] font-bold cursor-pointer disabled:opacity-50"
             >
-              <span>Download PDF Directly</span>
-              <span>↓</span>
-            </a>
+              {downloading ? 'Preparing PDF...' : 'Download PDF ↓'}
+            </button>
           </div>
-          <iframe
-            title="Official Certificate Document"
-            src={pdfUrl}
-            className="w-full h-[580px] bg-slate-950"
-          />
+          <iframe title="Official Certificate Document" src={pdfUrl} className="w-full h-[580px] bg-white" />
         </div>
       )}
 
-      {/* Action Toolbar & Verification Links */}
-      <div className="bg-slate-900/90 border border-slate-800 rounded-3xl p-6 shadow-xl space-y-6">
-        <div className="flex flex-wrap items-center justify-center sm:justify-between gap-4">
+      <div className="no-print card p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-wrap items-center gap-3">
-            <a
-              href={pdfUrl}
-              download={`CodePath-Certificate-${cert.certificateId}.pdf`}
-              className="btn-primary py-3 px-6 text-sm font-bold shadow-lg shadow-emerald-500/20 flex items-center gap-2 cursor-pointer"
-            >
-              <span>📥 Download Official PDF</span>
-            </a>
-
-            <button
-              onClick={handlePrint}
-              className="btn-secondary py-3 px-5 text-sm font-semibold flex items-center gap-2 cursor-pointer"
-            >
-              <span>🖨️ Print Certificate</span>
+            <button type="button" onClick={handleDownloadPdf} disabled={downloading} className="btn-primary py-3 px-6 text-sm">
+              {downloading ? 'Preparing PDF...' : '📥 Download Official PDF'}
+            </button>
+            <button type="button" onClick={handlePrint} className="btn-secondary py-3 px-5 text-sm">
+              🖨️ Print Certificate
             </button>
           </div>
 
-          <div className="flex items-center gap-3">
-            <button
-              onClick={copyVerifyLink}
-              className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-semibold text-sm border border-slate-700 flex items-center gap-2 cursor-pointer transition shadow-md"
-            >
-              <span>{copied ? '✓ Link Copied!' : '🔗 Copy Verification Link'}</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={copyVerifyLink} className="btn-secondary py-3 px-5 text-sm">
+              {copied ? '✓ Link Copied!' : '🔗 Copy Verification Link'}
             </button>
-
             <Link
               to={`/verify/${cert.certificateId}`}
-              className="px-5 py-3 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 font-bold text-sm border border-amber-500/30 flex items-center gap-1.5 transition"
+              className="px-5 py-3 rounded-full bg-[#EEF4FF] hover:bg-[#E0ECFF] text-[#2563EB] font-bold text-sm border border-[#2563EB]/25 transition"
             >
-              <span>🛡️ View Verification Page →</span>
+              🛡️ View Verification Page →
             </Link>
           </div>
         </div>
 
-        {/* Verification Credentials Card */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-slate-800/80">
-          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-              Permanent Credential ID
-            </p>
-            <p className="text-sm font-mono text-emerald-400 select-all font-bold">
-              {cert.certificateId}
-            </p>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-[#EFE5D5]">
+          <div className="bg-[#FAF5EC] border border-[#E6DAC6] rounded-2xl p-4">
+            <p className="text-[11px] font-bold text-[#6A7385] uppercase tracking-wider mb-1">Permanent Credential ID</p>
+            <p className="text-sm font-mono text-[#D95B16] select-all font-bold">{cert.certificateId}</p>
           </div>
-
-          <div className="bg-slate-950/80 border border-slate-800 rounded-2xl p-4">
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
-              Public Verification URL
-            </p>
-            <p className="text-xs font-mono text-slate-300 truncate select-all">
-              {cert.verifyUrl}
-            </p>
+          <div className="bg-[#FAF5EC] border border-[#E6DAC6] rounded-2xl p-4">
+            <p className="text-[11px] font-bold text-[#6A7385] uppercase tracking-wider mb-1">Public Verification URL</p>
+            <p className="text-xs font-mono text-[#181C24] truncate select-all">{cert.verifyUrl}</p>
           </div>
         </div>
       </div>

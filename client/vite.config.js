@@ -1,20 +1,31 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
-export default defineConfig(({ command }) => ({
-  base: process.env.VITE_BASE_URL || (command === 'build' ? '/codepath/' : '/'),
+const clientRoot = fs.realpathSync(path.dirname(fileURLToPath(import.meta.url)))
 
-  plugins: [react(), tailwindcss()],
+export default defineConfig(({ command }) => {
+  // Use '/' on Vercel/Netlify root deployments and '/code_path/' on GitHub Pages
+  const defaultBuildBase = process.env.VERCEL || process.env.NETLIFY ? '/' : '/code_path/'
 
-  server: {
-    port: 5173,
-    historyApiFallback: true,
-    proxy: {
-      '/api': {
-        target: 'http://localhost:4000',
-        changeOrigin: true,
+  return {
+    root: clientRoot,
+    base: process.env.VITE_BASE_URL || (command === 'build' ? defaultBuildBase : '/'),
+
+    plugins: [react(), tailwindcss()],
+
+    server: {
+      port: 5173,
+      historyApiFallback: true,
+      proxy: {
+        '/api': {
+          target: 'http://localhost:4000',
+          changeOrigin: true,
+        },
       },
     },
-  },
-}))
+  }
+})

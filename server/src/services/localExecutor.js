@@ -2,7 +2,7 @@
 // This exists so the Coding Workspace works out of the box with no
 // external Judge0 service or API key required. If JUDGE0_API_URL is set,
 // server/src/services/compilerService.js proxies there instead.
-const { spawn } = require('child_process');
+const { spawn, execSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
@@ -30,7 +30,15 @@ function run(cmd, args, { cwd, input }) {
 
     const timer = setTimeout(() => {
       timedOut = true;
-      child.kill('SIGKILL');
+      if (process.platform === 'win32') {
+        try {
+          execSync(`taskkill /pid ${child.pid} /T /F`, { stdio: 'ignore' });
+        } catch (_) {
+          try { child.kill(); } catch (_) {}
+        }
+      } else {
+        child.kill('SIGKILL');
+      }
     }, TIMEOUT_MS);
 
     child.stdout.on('data', (d) => { stdout += d.toString(); });
@@ -51,13 +59,20 @@ function run(cmd, args, { cwd, input }) {
       });
     });
 
-    if (input) child.stdin.write(input);
-    child.stdin.end();
+    if (input) {
+      try {
+        child.stdin.write(input);
+      } catch (_) {}
+    }
+    try {
+      child.stdin.end();
+    } catch (_) {}
   });
 }
 
 async function execute(language, code, stdin) {
   const workDir = fs.mkdtempSync(path.join(os.tmpdir(), 'codepath-'));
+  const isWin = process.platform === 'win32';
   try {
     switch (language) {
       case 'python': {
@@ -67,23 +82,30 @@ async function execute(language, code, stdin) {
       }
       case 'c': {
         const src = path.join(workDir, 'main.c');
-        const bin = path.join(workDir, 'main.out');
+        const binName = isWin ? 'main.exe' : 'main.out';
+        const bin = path.join(workDir, binName);
         fs.writeFileSync(src, code);
         const compile = await run('gcc', [src, '-o', bin], { cwd: workDir });
-        if (compile.stderr && !fs.existsSync(bin)) return compile;
-        return await run(bin, [], { cwd: workDir, input: stdin });
+        const binExists = fs.existsSync(bin) || (isWin && fs.existsSync(bin + '.exe'));
+        if (compile.stderr && !binExists) return compile;
+        const targetBin = fs.existsSync(bin) ? bin : bin + '.exe';
+        return await run(targetBin, [], { cwd: workDir, input: stdin });
       }
       case 'cpp': {
         const src = path.join(workDir, 'main.cpp');
-        const bin = path.join(workDir, 'main.out');
+        const binName = isWin ? 'main.exe' : 'main.out';
+        const bin = path.join(workDir, binName);
         fs.writeFileSync(src, code);
         const compile = await run('g++', [src, '-o', bin, '-std=c++17'], { cwd: workDir });
-        if (compile.stderr && !fs.existsSync(bin)) return compile;
-        return await run(bin, [], { cwd: workDir, input: stdin });
+        const binExists = fs.existsSync(bin) || (isWin && fs.existsSync(bin + '.exe'));
+        if (compile.stderr && !binExists) return compile;
+        const targetBin = fs.existsSync(bin) ? bin : bin + '.exe';
+        return await run(targetBin, [], { cwd: workDir, input: stdin });
       }
       case 'java': {
-        // Java requires the public class name to match the file name.
-        const className = (code.match(/public\s+class\s+(\w+)/) || [, 'Main'])[1];
+        // Robust class extraction: handles "public class Foo", "class Foo", or default to "Main"
+        const classMatch = code.match(/(?:public\s+)?class\s+(\w+)/);
+        const className = classMatch ? classMatch[1] : 'Main';
         const src = path.join(workDir, `${className}.java`);
         fs.writeFileSync(src, code);
         const compile = await run('javac', [src], { cwd: workDir });
@@ -94,7 +116,9 @@ async function execute(language, code, stdin) {
         return { stdout: '', stderr: `Unsupported language: ${language}`, time: 0 };
     }
   } finally {
-    fs.rmSync(workDir, { recursive: true, force: true });
+    try {
+      fs.rmSync(workDir, { recursive: true, force: true });
+    } catch (_) {}
   }
 }
 

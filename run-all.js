@@ -27,10 +27,13 @@ const children = [];
 
 function startProcess(name, cmd, args, cwd, colorPrefix) {
   console.log(`\n▶ Starting [${name}]...`);
-  const child = spawn(cmd, args, {
+  const isWinNpm = process.platform === 'win32' && cmd === 'npm';
+  const spawnCmd = isWinNpm ? 'cmd.exe' : cmd;
+  const spawnArgs = isWinNpm ? ['/c', 'npm', ...args] : args;
+  const child = spawn(spawnCmd, spawnArgs, {
     cwd,
     stdio: 'pipe',
-    shell: true,
+    shell: false,
     env: { ...process.env, FORCE_COLOR: '1' }
   });
 
