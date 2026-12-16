@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://ranjith-2005289.github.io/code_path/sitemap.xml
+Sitemap: https://bharg6368vr.github.io/codepath/sitemap.xml

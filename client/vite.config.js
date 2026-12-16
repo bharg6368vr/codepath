@@ -8,8 +8,8 @@ import tailwindcss from '@tailwindcss/vite'
 const clientRoot = fs.realpathSync(path.dirname(fileURLToPath(import.meta.url)))
 
 export default defineConfig(({ command }) => {
-  // Use '/' on Vercel/Netlify root deployments and '/code_path/' on GitHub Pages
-  const defaultBuildBase = process.env.VERCEL || process.env.NETLIFY ? '/' : '/code_path/'
+  // Use '/' on Vercel/Netlify root deployments and '/codepath/' on GitHub Pages (bharg6368vr/codepath)
+  const defaultBuildBase = process.env.VERCEL || process.env.NETLIFY ? '/' : '/codepath/'
 
   return {
     root: clientRoot,
